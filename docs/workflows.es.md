@@ -1334,6 +1334,17 @@ se señalan en la página y no inician nada, un campo oculto atrapa los scripts,
 formulario admite como mucho `RATE_LIMIT_FORM_SUBMISSIONS_PER_MINUTE` respuestas por
 minuto. Ver [trigger.form](reference/workflow-nodes.md#trigger-form).
 
+Un campo también puede tomar su valor del enlace del formulario. **From the form's
+link** en la fila de un campo, que solo ofrece el trigger Form, lo rellena con el
+parámetro de la dirección que lleva el mismo nombre: **Filled in from the link** pone
+el valor en la casilla para que el visitante lo cambie, **From the link, without a
+box** lo envía sin mostrar ninguna. Así una página que enlaza al formulario le pasa
+lo que ya sabe, como un resultado o una etiqueta de campaña:
+`/f/<link>?offer=review&utm_source=newsletter`. Cualquiera puede escribir un enlace
+así, de modo que un valor que llega por él es una respuesta como cualquier otra, no
+algo que el formulario garantice. Un campo sin casilla no puede ser obligatorio, y un
+valor suyo que no encaja con el campo se omite en lugar de enviarse.
+
 ### Desde GitHub { #from-github }
 
 Un trigger **GitHub** inicia el workflow cuando ocurre algo en un repositorio: un

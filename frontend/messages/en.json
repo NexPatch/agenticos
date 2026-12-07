@@ -13799,6 +13799,13 @@
       "nameInvalid": "Lower-case letters, digits and underscores, starting with a letter.",
       "nameTaken": "Another field already has this name.",
       "add": "Add field",
+      "fromLink": "From the form's link",
+      "fromLinkOptions": {
+        "never": "Not from the link",
+        "prefill": "Filled in from the link",
+        "hidden": "From the link, without a box"
+      },
+      "fromLinkHint": "The form's link fills this in with ?{name}=… added to its address.",
       "types": {
         "text": "Text",
         "string_list": "List of text",
@@ -24038,6 +24045,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "What a choice offers"
+          },
+          "fields__items__from_link": {
+            "title": "From the link",
+            "description": "Whether a form's page fills the field from its link's query parameter of the same name"
           }
         }
       },
@@ -25936,6 +25947,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "What a choice offers"
+          },
+          "fields__items__from_link": {
+            "title": "From the link",
+            "description": "Whether a form's page fills the field from its link's query parameter of the same name"
           }
         }
       },
@@ -26012,6 +26027,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "What a choice offers"
+          },
+          "fields__items__from_link": {
+            "title": "From the link",
+            "description": "Whether a form's page fills the field from its link's query parameter of the same name"
           }
         }
       },
@@ -26148,6 +26167,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "What a choice offers"
+          },
+          "fields__items__from_link": {
+            "title": "From the link",
+            "description": "Whether a form's page fills the field from its link's query parameter of the same name"
           }
         }
       },
