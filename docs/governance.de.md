@@ -1,5 +1,5 @@
 ---
-source_sha: "c53251c0b4e8"
+source_sha: "6010a775a147"
 ---
 
 # Governance { #governance }
@@ -1546,7 +1546,9 @@ ein einziges `run_code`-Tool gefaltet: Das Modell schreibt ein kurzes
 Python-Skript, das in der Monty-Sandbox läuft und die Tools in Schleifen und
 parallel aufruft, bis zu `max_tool_calls` pro Skript.
 
-Ungültige Argumente eines gewöhnlichen Tool-Aufrufs verbrauchen dessen SDK-Wiederholungsbudget; standardmäßig erhält das Modell eine Korrekturmöglichkeit, bevor weitere ungültige Aufrufe den Run beenden. Ein erfolgreicher Aufruf setzt das Budget dieses Tools zurück. Aufrufe innerhalb eines Skripts behalten die SDK-Validierungsregeln und die Grenze `max_tool_calls`. Ein Skript kann ein erschöpftes Wiederholungsbudget eines separaten Agents nicht abfangen, um weitere Tools auszuführen.
+Ungültige Argumente eines gewöhnlichen Tool-Aufrufs verbrauchen dessen SDK-Wiederholungsbudget; das Modell erhält drei Korrekturmöglichkeiten, oder mehr, wo ein Tool sie zulässt, bevor weitere ungültige Aufrufe den Run beenden. Eine Wiederholung, die ein Tool nach seiner Ausführung verlangt, behält das eigene Budget des Tools, standardmäßig eine. Ein Aufruf ganz ohne Argumentobjekt (`null` oder leerer Text, wie vLLM einen Aufruf eines Tools ohne Argumente sendet) läuft als `{}`. Ein erfolgreicher Aufruf setzt das Budget dieses Tools zurück.
+
+Aufrufe innerhalb eines Skripts behalten die SDK-Validierungsregeln und die Grenze `max_tool_calls`. Ein Skript kann ein erschöpftes Wiederholungsbudget eines separaten Agents nicht abfangen, um weitere Tools auszuführen.
 
 Höchstens vier Aufrufe eines Skripts laufen gleichzeitig, der Rest wartet, sodass
 ein Skript, das Hunderte Sandbox-Aufrufe auffächert, sie nicht alle zugleich

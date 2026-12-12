@@ -467,7 +467,7 @@ async def test_a_script_cannot_catch_validation_retry_exhaustion_and_keep_writin
     from pydantic_ai.exceptions import UnexpectedModelBehavior
 
     from app.agents.code_mode import current_code_record, in_code_run
-    from app.agents.tool_errors import ToolErrors
+    from app.agents.tool_errors import ARGUMENT_RETRIES, ToolErrors
 
     requests = 0
 
@@ -514,7 +514,8 @@ async def test_a_script_cannot_catch_validation_retry_exhaustion_and_keep_writin
 
     with anyio.fail_after(5), pytest.raises(UnexpectedModelBehavior, match="strict_check"):
         await agent.run("update", deps=AgentDeps())
-    assert requests == 2
+    # Rejected arguments get `ARGUMENT_RETRIES` corrections, whatever the agent's `retries`.
+    assert requests == ARGUMENT_RETRIES + 1
     assert updated == []
     assert current_code_record() == {}
     assert [call["status"] for call in recorder.code_runs[0]["calls"]] == ["failed"]

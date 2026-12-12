@@ -7,6 +7,12 @@ matching JSON from an external server is still untrusted diagnostic text.
 Harness `ReportToolErrors` was evaluated and is not used: it reports exceptions
 below the capability hooks, so `on_tool_execute_error`, which holds this module's
 classification, never runs for them. A pin test keeps that fact checked.
+
+A rejected call spends the tool's retry budget, and the call after the last
+retry ends the run. Pydantic AI keeps one budget per tool, one retry by default,
+for rejected arguments and a tool's own `ModelRetry` alike. Open-weight models
+slip on arguments more than once in a run, so arguments get `ARGUMENT_RETRIES`
+while what a tool raises after dispatch is held to the tool's own budget.
 """
 
 import json
@@ -14,8 +20,8 @@ import logging
 from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, field
-from typing import Literal
+from dataclasses import dataclass, field, replace
+from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
@@ -31,6 +37,8 @@ from pydantic_ai.capabilities import (
 from pydantic_ai.exceptions import ToolFailed, UnexpectedModelBehavior, UsageLimitExceeded
 from pydantic_ai.messages import ModelMessage, ToolCallPart, ToolReturnPart
 from pydantic_ai.tools import ToolDefinition
+from pydantic_ai.toolsets import AbstractToolset, WrapperToolset
+from pydantic_ai.toolsets.abstract import ToolsetTool
 from pydantic_ai_backends.permissions import PermissionDeniedError
 
 from app.agents.capabilities.budget import BudgetExceeded
@@ -56,6 +64,12 @@ type Recovery = Literal[
 ]
 
 TOOL_ERROR_METADATA = "agenticos_tool_error"
+
+ARGUMENT_RETRIES = 3
+"""Corrections a tool's arguments get in a run, unless the tool allows more itself."""
+
+_EXTRA_ARGUMENT_CODES = ("extra_forbidden", "additionalProperties")
+_NAMED_ARGUMENTS = 20
 
 RUN_STOP_ERRORS = (
     BudgetExceeded,
@@ -333,6 +347,53 @@ def controlled_failure(tool: str, error: Exception) -> ControlledToolError:
 
 
 @dataclass
+class _ArgumentRetries(WrapperToolset[AgentDeps]):
+    """Raise each tool's budget to `ARGUMENT_RETRIES`, holding execution to its own.
+
+    Pydantic AI charges a rejected call against `ToolsetTool.max_retries`, so the
+    raised budget is what validation sees. A `ModelRetry` from the tool itself is
+    ended at the tool's own budget, as it was before, and the tool reads that
+    budget from `ctx.max_retries`, so `ctx.last_attempt` (`steer`) still holds.
+    A tool is rebuilt with `replace` to keep its class: code mode finds `run_code`
+    by its type. Code mode's nested calls dispatch below this wrapper.
+    """
+
+    _own: dict[str, int] = field(default_factory=dict, init=False, repr=False)
+
+    async def get_tools(self, ctx: RunContext[AgentDeps]) -> dict[str, ToolsetTool[AgentDeps]]:
+        tools = await super().get_tools(ctx)
+        self._own = {name: tool.max_retries for name, tool in tools.items()}
+        return {
+            name: tool
+            if tool.max_retries >= ARGUMENT_RETRIES
+            else replace(tool, max_retries=ARGUMENT_RETRIES)
+            for name, tool in tools.items()
+        }
+
+    async def call_tool(
+        self,
+        name: str,
+        tool_args: dict[str, Any],
+        ctx: RunContext[AgentDeps],
+        tool: ToolsetTool[AgentDeps],
+    ) -> Any:
+        own = self._own.get(name, tool.max_retries)
+        if own >= tool.max_retries:
+            return await super().call_tool(name, tool_args, ctx, tool)
+        # `ctx.retry` passes the tool's own budget only after rejected arguments;
+        # the tool then sees its last attempt, as it would have at its own limit.
+        own_ctx = replace(ctx, max_retries=max(ctx.retry, own))
+        try:
+            return await super().call_tool(name, tool_args, own_ctx, tool)
+        except ModelRetry as error:
+            if ctx.retry >= own:
+                raise UnexpectedModelBehavior(
+                    f"Tool {name!r} exceeded max retries count of {own}"
+                ) from error
+            raise
+
+
+@dataclass
 class ToolErrors(AbstractCapability[AgentDeps]):
     """Report invalid arguments before approval and uncertain outcomes after dispatch."""
 
@@ -343,6 +404,11 @@ class ToolErrors(AbstractCapability[AgentDeps]):
     ) -> list[ToolDefinition]:
         self._tool_names = {tool.name for tool in tool_defs}
         return tool_defs
+
+    def get_wrapper_toolset(
+        self, toolset: AbstractToolset[AgentDeps]
+    ) -> AbstractToolset[AgentDeps]:
+        return _ArgumentRetries(toolset)
 
     async def wrap_tool_validate(
         self,
@@ -367,7 +433,11 @@ class ToolErrors(AbstractCapability[AgentDeps]):
                 location = problem["loc"]
                 name = ".".join(str(item) for item in location) or "arguments"
                 code = problem["type"]
-                schema = _field_schema(tool_def.parameters_json_schema, location)
+                # An extra name has no schema of its own; its object's lists what is accepted.
+                schema = _field_schema(
+                    tool_def.parameters_json_schema,
+                    location[:-1] if code == "extra_forbidden" else location,
+                )
                 expected = _expected_type(schema, code)
                 issues.append(self._issue(name, code, expected, schema=schema))
             raise self._validation_failure(ctx, call.tool_name, issues) from error
@@ -391,7 +461,14 @@ class ToolErrors(AbstractCapability[AgentDeps]):
                     )
                     name = ".".join(str(item) for item in location) or "arguments"
                     expected = _expected_type(problem.schema, code)
-                    issue = self._issue(name, code, expected, schema=problem.schema)
+                    # The worker trims `properties` from a problem's schema; the
+                    # accepted names come from the advertised schema itself.
+                    issue_schema = (
+                        _field_schema(schema, location)
+                        if code == "additionalProperties"
+                        else problem.schema
+                    )
+                    issue = self._issue(name, code, expected, schema=issue_schema)
                     if issue not in issues:
                         issues.append(issue)
                     if len(issues) == 10:
@@ -425,7 +502,11 @@ class ToolErrors(AbstractCapability[AgentDeps]):
             if len(non_null) == 1:
                 schema = non_null[0]
         specific = False
-        if code in ("missing", "missing_argument", "required"):
+        if code in _EXTRA_ARGUMENT_CODES:
+            message = self._extra_arguments(name, code, schema)
+            expected = "absent"
+            specific = True
+        elif code in ("missing", "missing_argument", "required"):
             message = f"Missing required `{name}`: expected {expected}."
             specific = True
         elif code in ("literal_error", "enum", "const"):
@@ -508,6 +589,26 @@ class ToolErrors(AbstractCapability[AgentDeps]):
             if lookup is not None:
                 message += f" Use an ID returned by `{lookup}`."
         return ToolArgumentIssue(field=name, code=code, expected_type=expected, message=message)
+
+    @staticmethod
+    def _extra_arguments(name: str, code: str, schema: dict[str, JsonValue]) -> str:
+        """Say to leave an unknown argument out, and what is accepted in its place.
+
+        A value-shaped correction ("expected ...") reads as "fix the value", and a
+        model then sends the same name again.
+        """
+        properties = schema.get("properties")
+        accepted = sorted(properties) if isinstance(properties, dict) else []
+        # pydantic names the extra argument; a JSON Schema error names its object.
+        if code == "extra_forbidden":
+            message = f"`{name}` is not accepted here; leave it out."
+        else:
+            message = f"`{name}` contains a name that is not accepted; leave it out."
+        if not accepted:
+            return message + " No arguments are accepted here: send `{}`."
+        names = ", ".join(f"`{item}`" for item in accepted[:_NAMED_ARGUMENTS])
+        more = len(accepted) - _NAMED_ARGUMENTS
+        return message + f" Accepted: {names}" + (f" and {more} more." if more > 0 else ".")
 
     def _validation_failure(
         self, ctx: RunContext[AgentDeps], tool: str, issues: list[ToolArgumentIssue]

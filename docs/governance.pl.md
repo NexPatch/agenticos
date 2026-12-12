@@ -1,5 +1,5 @@
 ---
-source_sha: "c53251c0b4e8"
+source_sha: "6010a775a147"
 ---
 
 # Governance { #governance }
@@ -1455,7 +1455,9 @@ limitów w Builderze) narzędzia agenta są zwijane w jedno narzędzie `run_code
 model pisze krótki skrypt Pythona, który działa w sandboksie Monty i wywołuje
 narzędzia w pętlach i równolegle, do `max_tool_calls` na skrypt.
 
-Nieprawidłowe argumenty zwykłego wywołania narzędzia zużywają jego budżet ponowień SDK; domyślnie model ma jedną możliwość poprawienia argumentów, zanim kolejne błędne wywołanie zatrzyma run. Poprawne wywołanie resetuje budżet tego narzędzia. Wywołania wewnątrz skryptu zachowują politykę walidacji SDK i ograniczenie `max_tool_calls`. Skrypt nie może przechwycić wyczerpania budżetu ponowień osobnego agenta, aby dalej wykonywać narzędzia.
+Nieprawidłowe argumenty zwykłego wywołania narzędzia zużywają jego budżet ponowień SDK; model ma trzy możliwości poprawienia argumentów, lub więcej, jeśli narzędzie na to pozwala, zanim kolejne błędne wywołanie zatrzyma run. Ponowienie, o które narzędzie prosi po wykonaniu, zachowuje własny budżet narzędzia, domyślnie jedno. Wywołanie bez żadnego obiektu argumentów (`null` lub pusty tekst, tak jak vLLM wysyła wywołanie narzędzia bez argumentów) wykonuje się jako `{}`. Poprawne wywołanie resetuje budżet tego narzędzia.
+
+Wywołania wewnątrz skryptu zachowują politykę walidacji SDK i ograniczenie `max_tool_calls`. Skrypt nie może przechwycić wyczerpania budżetu ponowień osobnego agenta, aby dalej wykonywać narzędzia.
 
 Naraz działają najwyżej cztery wywołania skryptu, a reszta czeka, więc skrypt
 rozsyłający setki wywołań w sandboksie nie otworzy ich wszystkich jednocześnie.

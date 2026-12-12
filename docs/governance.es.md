@@ -1,5 +1,5 @@
 ---
-source_sha: "c53251c0b4e8"
+source_sha: "6010a775a147"
 ---
 
 # Governance { #governance }
@@ -1462,7 +1462,9 @@ herramienta `run_code`: el modelo escribe un script corto de Python que corre en
 el sandbox Monty y llama a las herramientas en bucles y en paralelo, hasta
 `max_tool_calls` por script.
 
-Los argumentos no válidos de una llamada ordinaria consumen su presupuesto de reintentos del SDK; por defecto, el modelo puede corregirlos una vez antes de que otra llamada no válida detenga el run. Una llamada correcta restablece el presupuesto de esa herramienta. Las llamadas dentro de un script conservan las reglas de validación del SDK y el límite `max_tool_calls`. Un script no puede capturar el agotamiento del presupuesto de otro agente para seguir ejecutando herramientas.
+Los argumentos no válidos de una llamada ordinaria consumen su presupuesto de reintentos del SDK; el modelo puede corregirlos tres veces, o más si una herramienta lo permite, antes de que otra llamada no válida detenga el run. Un reintento que una herramienta pide después de ejecutarse conserva el presupuesto propio de la herramienta, uno por defecto. Una llamada sin ningún objeto de argumentos (`null` o texto vacío, como vLLM envía la llamada a una herramienta sin argumentos) se ejecuta como `{}`. Una llamada correcta restablece el presupuesto de esa herramienta.
+
+Las llamadas dentro de un script conservan las reglas de validación del SDK y el límite `max_tool_calls`. Un script no puede capturar el agotamiento del presupuesto de otro agente para seguir ejecutando herramientas.
 
 Como mucho cuatro llamadas de un script corren a la vez y el resto espera, así que
 un script que reparte cientos de llamadas en el sandbox no puede abrirlas todas

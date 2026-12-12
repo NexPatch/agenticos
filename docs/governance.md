@@ -1375,7 +1375,9 @@ agent's tools are folded into one `run_code` tool: the model writes a short Pyth
 script that runs in the Monty sandbox and calls the tools in loops and in
 parallel, up to `max_tool_calls` per script.
 
-Invalid arguments on an ordinary tool call consume its SDK retry budget; under the default limit the model gets one correction before repeated invalid calls stop the run. A successful call resets that tool’s budget. Calls inside a script retain the SDK’s raw-validation policy and `max_tool_calls` bound. An exhausted retry budget in a separate agent cannot be caught by a script to continue executing tools.
+Invalid arguments on an ordinary tool call consume its SDK retry budget; the model gets three corrections, or more where a tool allows them, before repeated invalid calls stop the run. A retry a tool asks for after it ran keeps the tool’s own budget, one by default. A call with no argument object at all (`null` or blank text, as vLLM sends a call to a tool without arguments) runs as `{}`. A successful call resets that tool’s budget.
+
+Calls inside a script retain the SDK’s raw-validation policy and `max_tool_calls` bound. An exhausted retry budget in a separate agent cannot be caught by a script to continue executing tools.
 
 At most four of a script's calls run at once, and the rest wait, so a script
 fanning out over hundreds of sandboxed calls cannot open them all together.

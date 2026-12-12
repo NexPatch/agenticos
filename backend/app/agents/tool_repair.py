@@ -11,6 +11,12 @@ validated. Only the syntax: a missing field or a wrong type still fails
 validation, and a repaired call goes on through the same approval gate and
 guardrails as any other, which see the repaired arguments.
 
+A call that sends no argument object at all - `null`, or an empty string - is
+read as `{}`. Qwen served by vLLM calls a tool that takes no arguments that way:
+its tool parser `json.dumps` whatever stood in the arguments' place, so a missing
+object arrives as `"null"`. A tool that takes arguments still fails validation
+for the fields it is missing; any other non-object value is still refused.
+
 The count is kept per run, so run history - and the per-model breakdown beside
 it - shows which models needed it. The repair's span carries no arguments.
 """
@@ -24,6 +30,21 @@ from pydantic_ai.tools import ToolDefinition
 from pydantic_ai_harness.repair_tool_arguments import RepairToolArguments
 
 from app.agents.deps import AgentDeps
+
+_NO_ARGUMENTS = "{}"
+
+
+def _no_arguments(args: RawToolArgs) -> bool:
+    """Whether a call sent nothing in place of its argument object.
+
+    Blank text, JSON `null`, or a JSON string holding only spaces.
+    """
+    if not isinstance(args, str):
+        return False
+    text = args.strip()
+    if text in ("", "null"):
+        return True
+    return len(text) >= 2 and text[0] == text[-1] == '"' and not text[1:-1].strip()
 
 
 @dataclass
@@ -53,6 +74,14 @@ class CountedRepair(RepairToolArguments[AgentDeps]):
         tool_def: ToolDefinition,
         args: RawToolArgs,
     ) -> RawToolArgs:
+        if _no_arguments(args):
+            # Written back as `RepairToolArguments` writes its repairs, so later
+            # requests replay the arguments that ran; without its provider item ID,
+            # which OpenAI Responses would replay instead.
+            call.args = _NO_ARGUMENTS
+            call.id = None
+            self._repaired.add(call.tool_call_id)
+            return _NO_ARGUMENTS
         repaired = await super().before_tool_validate(ctx, call=call, tool_def=tool_def, args=args)
         if repaired != args:
             self._repaired.add(call.tool_call_id)

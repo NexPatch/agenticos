@@ -38,10 +38,15 @@ pytestmark = pytest.mark.anyio
 
 def _calls_once(args: str | dict[str, Any]):
     """A model that calls `send` with `args`, then answers with what it was told."""
+    return _calls_once_named("send", args)
+
+
+def _calls_once_named(tool: str, args: str | dict[str, Any]):
+    """A model that calls `tool` with `args`, then answers with what it was told."""
 
     def respond(messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
         if len(messages) == 1:
-            return ModelResponse(parts=[ToolCallPart("send", args, tool_call_id="c1")])
+            return ModelResponse(parts=[ToolCallPart(tool, args, tool_call_id="c1")])
         return ModelResponse(parts=[TextPart("done")])
 
     return respond
@@ -243,3 +248,124 @@ async def test_the_repair_span_carries_no_arguments() -> None:
         span for span in exporter.get_finished_spans() if span.name == "repair_tool_arguments"
     ]
     assert "secret@example.com" not in str(dict(repair.attributes or {}))
+
+
+def _retried(messages: list[ModelMessage]) -> list[ToolReturnPart]:
+    return [
+        part
+        for message in messages
+        for part in message.parts
+        if isinstance(part, ToolReturnPart) and part.outcome == "retried"
+    ]
+
+
+@pytest.mark.parametrize("args", ["null", " null\n", '""', '"  "', "", "  \n"])
+async def test_a_call_with_no_argument_object_runs_a_tool_that_takes_none(args: str) -> None:
+    """vLLM's tool parser sends a missing argument object as `"null"`."""
+    tally = RepairTally()
+    listed: list[int] = []
+    agent = Agent[AgentDeps, str](
+        FunctionModel(_calls_once_named("list_apps", args)),
+        capabilities=[CountedRepair(tally=tally), ToolErrors()],
+    )
+
+    @agent.tool_plain
+    def list_apps() -> str:
+        listed.append(1)
+        return "apps"
+
+    result = await agent.run("which apps", deps=AgentDeps())
+
+    assert listed == [1]
+    assert _retried(result.all_messages()) == []
+    (call,) = [
+        part
+        for message in result.all_messages()
+        for part in message.parts
+        if isinstance(part, ToolCallPart)
+    ]
+    # The history replays the arguments that ran.
+    assert call.args == "{}"
+    assert tally.count == 1
+
+
+class _McpNoArguments(AbstractToolset[AgentDeps]):
+    """An MCP tool without arguments, behind the client's generic dictionary validator."""
+
+    def __init__(self) -> None:
+        self.executed: list[dict[str, Any]] = []
+
+    @property
+    def id(self) -> str | None:
+        return None
+
+    async def get_tools(self, ctx: RunContext[AgentDeps]) -> dict[str, ToolsetTool[AgentDeps]]:
+        return {
+            "apphost_list_apps": ToolsetTool(
+                toolset=self,
+                tool_def=ToolDefinition(
+                    name="apphost_list_apps",
+                    parameters_json_schema={"type": "object", "properties": {}},
+                    metadata={"annotations": {}, "meta": None},
+                ),
+                max_retries=1,
+                args_validator=SchemaValidator(TypeAdapter(dict[str, JsonValue]).core_schema),
+            )
+        }
+
+    async def call_tool(
+        self,
+        name: str,
+        tool_args: dict[str, Any],
+        ctx: RunContext[AgentDeps],
+        tool: ToolsetTool[AgentDeps],
+    ) -> str:
+        self.executed.append(tool_args)
+        return "apps"
+
+
+async def test_an_mcp_tool_without_arguments_is_called_with_an_empty_object() -> None:
+    remote = _McpNoArguments()
+    agent = Agent[AgentDeps, str](
+        FunctionModel(_calls_once_named("apphost_list_apps", "null")),
+        toolsets=[remote],
+        capabilities=[CountedRepair(tally=RepairTally()), ToolErrors()],
+    )
+
+    result = await agent.run("which apps", deps=AgentDeps())
+
+    assert remote.executed == [{}]
+    assert _retried(result.all_messages()) == []
+
+
+async def test_no_argument_object_still_misses_the_fields_a_tool_requires() -> None:
+    tally = RepairTally()
+    agent, sent = _agent(FunctionModel(_calls_once("null")), tally)
+
+    result = await agent.run("mail Ada", deps=AgentDeps(), retries=1)
+
+    assert sent == []
+    assert tally.count == 0
+    assert len(_retried(result.all_messages())) == 1
+
+
+@pytest.mark.parametrize("args", ['"apps"', "[]", "0", "true"])
+async def test_any_other_non_object_is_still_refused(args: str) -> None:
+    tally = RepairTally()
+    listed: list[int] = []
+    agent = Agent[AgentDeps, str](
+        FunctionModel(_calls_once_named("list_apps", args)),
+        capabilities=[CountedRepair(tally=tally), ToolErrors()],
+    )
+
+    @agent.tool_plain
+    def list_apps() -> str:
+        listed.append(1)
+        return "apps"
+
+    result = await agent.run("which apps", deps=AgentDeps())
+
+    assert listed == []
+    assert tally.count == 0
+    (failure,) = _retried(result.all_messages())
+    assert ToolErrorEnvelope.model_validate_json(failure.content).error.code == "invalid_arguments"

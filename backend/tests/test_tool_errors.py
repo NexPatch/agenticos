@@ -7,7 +7,8 @@ from uuid import UUID
 import httpx
 import pytest
 from pydantic import BaseModel, JsonValue, TypeAdapter
-from pydantic_ai import Agent, RunContext
+from pydantic_ai import Agent, ModelRetry, RunContext
+from pydantic_ai.exceptions import UnexpectedModelBehavior
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.tools import ToolDefinition
@@ -15,10 +16,12 @@ from pydantic_ai.toolsets import AbstractToolset
 from pydantic_ai.toolsets.abstract import ToolsetTool
 from pydantic_core import SchemaValidator
 
+from app.agents.capabilities._failures import steer
 from app.agents.capabilities.approval import ApprovalGate
 from app.agents.capabilities.sandbox._capability import build_workspace
 from app.agents.deps import AgentDeps
 from app.agents.tool_errors import (
+    ARGUMENT_RETRIES,
     TOOL_ERROR_METADATA,
     ToolErrorEnvelope,
     ToolErrors,
@@ -500,3 +503,195 @@ async def test_a_stored_capacity_envelope_is_still_a_controlled_error() -> None:
     assert envelope is not None
     assert envelope.error.code == "capacity_reached"
     assert envelope.error.recovery == "stop"
+
+
+def _calls(*calls: ToolCallPart) -> tuple[FunctionModel, list[int]]:
+    """`_model`, also counting the model requests a run made."""
+    asked: list[int] = []
+    respond = _model(*calls).function
+    assert respond is not None
+
+    def counting(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        asked.append(1)
+        return respond(messages, info)
+
+    return FunctionModel(counting), asked
+
+
+def _channel_info_agent(model: FunctionModel) -> tuple[Agent[AgentDeps, str], list[int]]:
+    looked: list[int] = []
+    agent = Agent[AgentDeps, str](model, capabilities=[ToolErrors()])
+
+    @agent.tool_plain
+    def get_channel_info() -> str:
+        looked.append(1)
+        return "Sales, 4 members"
+
+    return agent, looked
+
+
+def _extra(n: int) -> ToolCallPart:
+    return ToolCallPart("get_channel_info", {"room_id": "!sales:example.org"}, f"extra_{n}")
+
+
+async def test_arguments_get_three_corrections_before_the_run_ends() -> None:
+    model, _ = _calls(
+        *(_extra(n) for n in range(ARGUMENT_RETRIES)), ToolCallPart("get_channel_info", {}, "ok")
+    )
+    agent, looked = _channel_info_agent(model)
+
+    result = await agent.run("which room is this", deps=AgentDeps())
+
+    assert result.output == "done"
+    assert looked == [1]
+    assert len(_errors(result.all_messages())) == ARGUMENT_RETRIES
+
+
+async def test_the_call_after_the_last_correction_still_ends_the_run() -> None:
+    model, asked = _calls(*(_extra(n) for n in range(8)))
+    agent, looked = _channel_info_agent(model)
+
+    with pytest.raises(UnexpectedModelBehavior, match="max retries count of 3"):
+        await agent.run("which room is this", deps=AgentDeps())
+    assert looked == []
+    assert len(asked) == ARGUMENT_RETRIES + 1
+
+
+async def test_an_extra_argument_is_named_to_leave_out() -> None:
+    agent, _ = _channel_info_agent(_model(_extra(0), ToolCallPart("get_channel_info", {}, "ok")))
+
+    result = await agent.run("which room is this", deps=AgentDeps())
+
+    (envelope,) = _errors(result.all_messages())
+    (issue,) = envelope.error.issues
+    assert issue.field == "room_id"
+    assert issue.code == "extra_forbidden"
+    assert issue.expected_type == "absent"
+    assert issue.message == (
+        "`room_id` is not accepted here; leave it out. No arguments are accepted here: send `{}`."
+    )
+
+
+async def test_an_extra_argument_lists_what_the_tool_accepts() -> None:
+    agent = Agent[AgentDeps, str](
+        _model(ToolCallPart("send", {"to": "ada", "room_id": "!a"}, "extra")),
+        capabilities=[ToolErrors()],
+    )
+
+    @agent.tool_plain
+    def send(to: str, body: str = "") -> str:
+        return "sent"
+
+    result = await agent.run("send it", deps=AgentDeps())
+
+    (envelope,) = _errors(result.all_messages())
+    assert envelope.error.issues[0].message == (
+        "`room_id` is not accepted here; leave it out. Accepted: `body`, `to`."
+    )
+
+
+async def test_an_mcp_extra_argument_is_named_from_the_advertised_schema() -> None:
+    properties = {f"field_{n:02}": {"type": "string"} for n in range(22)}
+    remote = _McpSchemaTools(
+        {"type": "object", "properties": properties, "additionalProperties": False}
+    )
+    agent = Agent[AgentDeps, str](
+        _model(ToolCallPart("remote", {"field_00": "a", "room_id": "!a"}, "extra")),
+        toolsets=[remote],
+        capabilities=[ToolErrors()],
+    )
+
+    result = await agent.run("run remote", deps=AgentDeps())
+
+    (envelope,) = _errors(result.all_messages())
+    (issue,) = envelope.error.issues
+    assert issue.code == "additionalProperties"
+    assert issue.message.startswith(
+        "`arguments` contains a name that is not accepted; leave it out. Accepted: `field_00`, "
+    )
+    assert issue.message.endswith("`field_19` and 2 more.")
+    assert "room_id" not in issue.message
+    assert remote.executed == []
+
+
+async def test_an_mcp_tool_gets_the_same_corrections() -> None:
+    """An MCP toolset's own budget of one is raised like any other tool's."""
+    remote = _McpSchemaTools(
+        {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}
+    )
+    agent = Agent[AgentDeps, str](
+        _model(
+            *(ToolCallPart("remote", {}, f"bad_{n}") for n in range(ARGUMENT_RETRIES)),
+            ToolCallPart("remote", {"id": "a"}, "good"),
+        ),
+        toolsets=[remote],
+        capabilities=[ToolErrors()],
+    )
+
+    result = await agent.run("run remote", deps=AgentDeps())
+
+    assert remote.executed == [{"id": "a"}]
+    assert len(_errors(result.all_messages())) == ARGUMENT_RETRIES
+
+
+async def test_a_tools_own_retry_keeps_its_own_budget() -> None:
+    """What a tool raises after dispatch is retried no more than before."""
+    model, asked = _calls(*(ToolCallPart("lookup", {"name": "x"}, f"c{n}") for n in range(4)))
+    agent = Agent[AgentDeps, str](model, capabilities=[ToolErrors()])
+    attempts: list[str] = []
+
+    @agent.tool_plain
+    def lookup(name: str) -> str:
+        attempts.append(name)
+        raise ModelRetry("No such name; pick one from the list.")
+
+    with pytest.raises(UnexpectedModelBehavior, match="max retries count of 1"):
+        await agent.run("look it up", deps=AgentDeps())
+    assert attempts == ["x", "x"]
+    assert len(asked) == 2
+
+
+@pytest.mark.parametrize("steered", [True, False])
+async def test_after_corrections_a_tool_is_on_its_last_attempt(steered: bool) -> None:
+    """`steer` answers instead of retrying, and a bare `ModelRetry` ends the run, as at its limit."""
+    agent = Agent[AgentDeps, str](
+        _model(
+            ToolCallPart("lookup", {"name": "x", "room_id": "!a"}, "extra"),
+            ToolCallPart("lookup", {"name": "x"}, "valid"),
+        ),
+        capabilities=[ToolErrors()],
+    )
+    budgets: list[tuple[int, int]] = []
+
+    @agent.tool
+    def lookup(ctx: RunContext[AgentDeps], name: str) -> str:
+        budgets.append((ctx.retry, ctx.max_retries))
+        if steered:
+            return steer(ctx, "No such name; pick one from the list.")
+        raise ModelRetry("No such name; pick one from the list.")
+
+    if steered:
+        result = await agent.run("look it up", deps=AgentDeps())
+        assert result.output == "done"
+    else:
+        with pytest.raises(UnexpectedModelBehavior, match="max retries count of 1"):
+            await agent.run("look it up", deps=AgentDeps())
+    assert budgets == [(1, 1)]
+
+
+async def test_a_tool_allowing_more_retries_keeps_its_budget() -> None:
+    model, _ = _calls(
+        *(ToolCallPart("lookup", {"name": "x"}, f"c{n}") for n in range(4)),
+        ToolCallPart("lookup", {"name": "y"}, "found"),
+    )
+    agent = Agent[AgentDeps, str](model, capabilities=[ToolErrors()])
+
+    @agent.tool_plain(retries=4)
+    def lookup(name: str) -> str:
+        if name == "x":
+            raise ModelRetry("No such name; pick one from the list.")
+        return "found"
+
+    result = await agent.run("look it up", deps=AgentDeps())
+
+    assert result.output == "done"
