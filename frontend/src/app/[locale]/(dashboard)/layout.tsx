@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AddToAgentPrompt } from "@/components/agents/add-to-agent";
 import { AssistantWidget } from "@/components/assistant/assistant-widget";
+import { CaptureButton } from "@/components/capture/capture-button";
 import { DeploymentGate, DeploymentNotices } from "@/components/branding/deployment-gate";
 import { DesktopBridge } from "@/components/desktop/desktop-bridge";
 import { MobileBridge } from "@/components/mobile/mobile-bridge";
@@ -46,6 +47,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <AccountAppearance />
       <AccountTimeZone />
       <DiagnosticsPresence />
+      {/* The NexPatch bug button, signed in only (NexPatch patch, src/lib/capture.ts). */}
+      <CaptureButton />
       {/* Changes made through the API, MCP or the assistant reach open pages. */}
       <LiveUpdates />
       {/* Asks before leaving drops a change somebody has not saved. */}
