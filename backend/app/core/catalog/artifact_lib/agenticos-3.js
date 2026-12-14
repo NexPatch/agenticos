@@ -16,7 +16,9 @@
  * version 2), AO.onData (the data bridge's agenticos.onData), AO.records
  * (a bound view's records drawn as a finished table), AO.run and AO.onRun (the
  * platform's agenticos.run / onRun: ask the console to start a workflow the page
- * declares, as the person viewing it, who is asked first).
+ * declares, as the person viewing it, who is asked first), and AO.submit (the
+ * platform's agenticos.submit: on a public link or an embed, send values to the
+ * form the page declares).
  *
  * Versioned like the stylesheet: a change that would alter an existing page is
  * agenticos-4.js.
@@ -475,6 +477,23 @@
     return bridge.onRun(listener);
   }
 
+  /*
+   * The platform's agenticos.submit, looked up when called: on a public link or an
+   * embed of a page that declares a form, it sends `values` - the form's fields - to
+   * that form and answers with a Promise of { status: "sent" }. It rejects with an
+   * Error whose message is a code: `invalid_input` (with `problems`, [{field, kind}],
+   * when the form named them), `rate_limited`, `busy`, `unavailable` (no form, the
+   * form paused, the link off, or a page in the console, which runs actions instead)
+   * or `failed`.
+   */
+  function submit(values) {
+    var bridge = window.agenticos;
+    if (!bridge || typeof bridge.submit !== "function") {
+      return Promise.reject(new Error("unavailable"));
+    }
+    return bridge.submit(values);
+  }
+
   window.AO = {
     chart: chart,
     color: color,
@@ -485,6 +504,7 @@
     records: records,
     run: run,
     series: series,
+    submit: submit,
     tabs: tabs,
   };
 })();
