@@ -107,6 +107,8 @@ export function cspDirectives(
         originOf(config.apiUrl),
         originOf(config.wsUrl),
         ...(config.diagnosticsUrl ? [originOf(config.diagnosticsUrl)] : []),
+        // The NexPatch bug button's server (`src/lib/capture.ts`), when it is on.
+        ...(config.capture ? [config.capture.url] : []),
       ]),
     ],
     // Nothing may frame the console, itself included. The embed widget is served

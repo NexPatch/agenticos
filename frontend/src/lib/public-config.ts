@@ -11,6 +11,7 @@
  */
 
 import type { AuthProvider } from "@/lib/auth-glyphs.generated";
+import { readCaptureConfig, type CaptureConfig } from "@/lib/capture";
 
 /**
  * A button the sign-in page can offer.
@@ -26,6 +27,8 @@ export type SignInProvider = AuthProvider | "oidc" | "ldap" | "kerberos";
 const UNBRANDED: readonly SignInProvider[] = ["oidc", "ldap", "kerberos"];
 
 export interface PublicConfig {
+  /** The NexPatch bug button, when the deployment turned it on (`src/lib/capture.ts`). */
+  capture?: CaptureConfig;
   /** Optional collector origin for signed presence, never a credential. */
   diagnosticsUrl?: string;
   /** The API origin the browser calls directly: OAuth login, embed uploads, `/docs`. */
@@ -141,6 +144,7 @@ function icon(value: string | undefined): AuthProvider | null {
  */
 export function readPublicConfig(env: Readonly<Record<string, string | undefined>>): PublicConfig {
   return {
+    capture: readCaptureConfig(env),
     diagnosticsUrl: ["false", "0", "off", "no"].includes(
       env.DIAGNOSTICS_ENABLED?.trim().toLowerCase() ?? "",
     )
