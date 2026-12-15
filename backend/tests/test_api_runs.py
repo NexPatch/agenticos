@@ -264,3 +264,56 @@ def test_explicit_executor_participates_in_idempotency_identity() -> None:
     project = ordinary.model_copy(update={"project_execution_target": "project"})
     assert len({digest(agent_id, request) for request in (ordinary, own, project)}) == 3
     assert "project_execution_target" not in ordinary.model_dump(mode="json")
+
+
+@pytest.mark.parametrize("answer", [{"answer": "Two days", "sources": ["F1"]}, None])
+async def test_the_worker_returns_the_structured_answer_as_the_synchronous_call_does(
+    answer: dict | None,
+) -> None:
+    """An agent with an `output_schema` answers an asynchronous request with an object too."""
+    job = RunAgent(
+        agent_id=uuid.uuid4(),
+        organization_id=uuid.uuid4(),
+        user_id=uuid.uuid4(),
+        api_key_id=uuid.uuid4(),
+        prompt="How long does it take?",
+        conversation_id=uuid.uuid4(),
+        environment_id=None,
+        file_ids=[],
+        digest="d",
+    )
+    ctx = AuthContext(user_id=job.user_id, organization_id=job.organization_id, role="member")
+    run = SimpleNamespace(
+        id=uuid.uuid4(),
+        status="completed",
+        cost_usd=0,
+        cost_is_partial=False,
+        partial_reason=None,
+        input_tokens=1,
+        output_tokens=1,
+        cache_read_tokens=0,
+        cache_write_tokens=0,
+    )
+
+    async def execute(*_args, structured=None, **_kwargs):
+        if answer is not None:
+            structured.append(answer)
+        return ("```json\n{}\n```", run)
+
+    with (
+        patch.object(ApiRunService, "_context", new=AsyncMock(return_value=ctx)),
+        patch(
+            "app.services.api_runs.ConversationService.for_api_run",
+            new=AsyncMock(return_value=(job.conversation_id, None)),
+        ),
+        patch("app.services.api_runs.load_attached_files", new=AsyncMock(return_value=[])),
+        patch(
+            "app.services.api_runs.AgentRunnerService.execute", new=AsyncMock(side_effect=execute)
+        ),
+        patch(
+            "app.services.api_runs.AgentRunnerService.parked_calls", new=AsyncMock(return_value=[])
+        ),
+    ):
+        result = await ApiRunService(MagicMock()).run(job)
+    assert result.structured == answer
+    assert result.status == "completed"
