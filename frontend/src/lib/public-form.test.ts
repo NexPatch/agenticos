@@ -69,6 +69,15 @@ describe("what the page is told", () => {
       'name: Ada, seats: 3, tags: ["a"]',
     );
   });
+
+  it("cuts a long value and says how long it was", () => {
+    const summary = "<p>Zusammenfassung</p>\n" + "x".repeat(200);
+    const text = describeValues({ name: "Ada", summary });
+
+    expect(text.startsWith("name: Ada, summary: <p>Zusammenfassung</p> xxx")).toBe(true);
+    expect(text).toContain(`… (${summary.length.toLocaleString()})`);
+    expect(text.length).toBeLessThan(120);
+  });
 });
 
 describe("sending", () => {
