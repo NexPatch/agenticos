@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ArtifactsPage from "./page";
 import { apiClient } from "@/lib/api-client";
+import { useOrgStore } from "@/stores";
 import type { Artifact } from "@/types/artifact";
 
 /**
@@ -114,6 +115,48 @@ describe("the artifacts list", () => {
     await user.click(screen.getByRole("combobox", { name: "Which apps" }));
     await user.click(screen.getByRole("option", { name: "Active apps" }));
     expect(window.location.search).toBe("");
+  });
+
+  it("shows the organization's own apps above its pages, narrowed by the search", async () => {
+    useOrgStore.setState({ activeOrgId: "org-1" });
+    vi.mocked(apiClient.get).mockImplementation((path: string) => {
+      if (path === "/apps/agents") return Promise.resolve({ items: [] });
+      if (path === "/orgs/org-1/linked-apps") {
+        return Promise.resolve({
+          items: [
+            {
+              name: "prozessaufnahme",
+              title: "Prozessaufnahme",
+              description: null,
+              icon: null,
+              url: "https://prozessaufnahme.apps.example.com/",
+              audience: { kind: "organization" },
+              thumbnail_url: null,
+              has_thumbnail_token: false,
+              created_at: "2026-12-15T10:00:00Z",
+              updated_at: null,
+            },
+          ],
+          total: 1,
+        });
+      }
+      const query = new URLSearchParams(path.split("?")[1]);
+      const items = (query.get("search") ?? "") === "" ? [page()] : [];
+      return Promise.resolve({ items, total: items.length });
+    });
+    try {
+      render(<ArtifactsPage />, { wrapper });
+      const hosted = await screen.findByRole("region", { name: "Hosted apps" });
+      expect(
+        within(hosted).getByRole("link", { name: "Open Prozessaufnahme in a new tab" }),
+      ).toHaveAttribute("target", "_blank");
+      expect(await screen.findByText("Weekly report")).toBeInTheDocument();
+
+      await userEvent.type(screen.getByPlaceholderText("Search apps…"), "weekly");
+      await waitFor(() => expect(screen.queryByRole("region", { name: "Hosted apps" })).toBeNull());
+    } finally {
+      useOrgStore.setState({ activeOrgId: null });
+    }
   });
 
   it("offers the archive even when every page is archived and the list is empty", async () => {

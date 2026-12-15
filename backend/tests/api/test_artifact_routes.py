@@ -1935,4 +1935,5 @@ async def test_thumbnail_route_passes_the_exact_requested_version_to_the_authori
     assert response.json()["version_id"] == str(version_id)
     assert response.json()["retryable"] is retryable
     assert thumbnail.await_args.args[1] == artifact_id
-    assert thumbnail.await_args.kwargs == {"version_id": version_id}
+    assert thumbnail.await_args.kwargs["version_id"] == version_id
+    assert "redis" in thumbnail.await_args.kwargs

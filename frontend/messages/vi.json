@@ -13452,7 +13452,10 @@
     "linkSettings": "Cài đặt liên kết",
     "passwordProtected": "Được bảo vệ bằng mật khẩu",
     "expiresOn": "Hết hạn {date}",
-    "embedSiteCount": "{count, plural, other {# trang web nhúng}}"
+    "embedSiteCount": "{count, plural, other {# trang web nhúng}}",
+    "linkedTitle": "Ứng dụng tự lưu trữ",
+    "linkedOpen": "Mở {title} trong thẻ mới",
+    "linkedNewTab": "Mở trong thẻ mới"
   },
   "tables": {
     "cells": {

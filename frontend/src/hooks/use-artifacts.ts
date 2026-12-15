@@ -573,7 +573,8 @@ export function useArtifactThumbnail(
     // Visibility toggles enabled after mount. Keep a failed immutable version
     // failed instead of treating each visibility change as a fresh render.
     enabled: enabled && client.getQueryState(key)?.status !== "error",
-    staleTime: 5 * 60 * 1000,
+    // A version's preview never changes once drawn; only "current" may move on.
+    staleTime: versionId ? Infinity : 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     retry: false,
     retryOnMount: false,

@@ -141,6 +141,7 @@ from app.db.models.skill_proposal import ProposalStatus, SkillProposal
 from app.db.models.skill_version import SkillFile, SkillFork, SkillVersion, SkillVersionSource
 from app.db.models.resource_grant import GrantLevel, ResourceGrant, Visibility
 from app.db.models.group import Group, GroupMember
+from app.db.models.linked_app import LinkedApp
 from app.db.models.directory_mapping import DirectoryGroupMapping
 from app.db.models.outcome import Outcome, OutcomeStatus
 
@@ -175,6 +176,7 @@ from app.db.models.artifact import (
     ArtifactFollower,
     ArtifactMediaType,
     ArtifactVersion,
+    ArtifactVersionThumbnail,
 )
 from app.db.models.case_score import CaseScore
 from app.db.models.dataset import Dataset, DatasetCase, DatasetVersion
@@ -275,6 +277,7 @@ __all__ = [
     "ArtifactMediaType",
     "ArtifactShareRequest",
     "ArtifactVersion",
+    "ArtifactVersionThumbnail",
     "CaseGeneration",
     "CaseKeyDraft",
     "KeyCoverageReport",
@@ -436,6 +439,7 @@ __all__ = [
     "GrantLevel",
     "Group",
     "GroupMember",
+    "LinkedApp",
     "Visibility",
     "Outcome",
     "OutcomeStatus",

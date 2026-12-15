@@ -13070,7 +13070,10 @@
     "linkSettings": "Paramètres du lien",
     "passwordProtected": "Protégée par mot de passe",
     "expiresOn": "Expire le {date}",
-    "embedSiteCount": "{count, plural, one {# site d’intégration} other {# sites d’intégration}}"
+    "embedSiteCount": "{count, plural, one {# site d’intégration} other {# sites d’intégration}}",
+    "linkedTitle": "Applications hébergées",
+    "linkedOpen": "Ouvrir {title} dans un nouvel onglet",
+    "linkedNewTab": "S’ouvre dans un nouvel onglet"
   },
   "tables": {
     "cells": {

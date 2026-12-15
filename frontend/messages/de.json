@@ -13118,7 +13118,10 @@
     "linkSettings": "Link-Einstellungen",
     "passwordProtected": "Passwortgeschützt",
     "expiresOn": "Läuft am {date} ab",
-    "embedSiteCount": "{count, plural, one {# einbettende Website} other {# einbettende Websites}}"
+    "embedSiteCount": "{count, plural, one {# einbettende Website} other {# einbettende Websites}}",
+    "linkedTitle": "Eigene Apps",
+    "linkedOpen": "{title} in einem neuen Tab öffnen",
+    "linkedNewTab": "Öffnet in einem neuen Tab"
   },
   "tables": {
     "cells": {

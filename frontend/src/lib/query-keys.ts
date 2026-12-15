@@ -622,6 +622,12 @@ export const qk = {
     list: (orgId: string) => ["api-keys", orgId, "list"] as const,
     scopes: (orgId: string) => ["api-keys", orgId, "scopes"] as const,
   },
+  // The organization's own web apps beside its pages in the Apps gallery.
+  linkedApps: {
+    list: (orgId: string) => ["linked-apps", orgId, "list"] as const,
+    thumbnail: (orgId: string, name: string, user: string | null) =>
+      ["linked-apps", orgId, "thumbnail", name, user] as const,
+  },
   // The drawings agents made for the caller (#2171).
   visuals: {
     preview: (id: string) => ["visuals", "preview", id] as const,

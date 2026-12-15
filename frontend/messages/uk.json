@@ -13233,7 +13233,10 @@
     "linkSettings": "Параметри посилання",
     "passwordProtected": "Захищений пароль",
     "expiresOn": "Застаріє {date}",
-    "embedSiteCount": "{count, plural, one {# сайт для вбудовування} other {# сайта} few {# Вбудовування сайтів} many {# місць вбудовування}}"
+    "embedSiteCount": "{count, plural, one {# сайт для вбудовування} other {# сайта} few {# Вбудовування сайтів} many {# місць вбудовування}}",
+    "linkedTitle": "Власні застосунки",
+    "linkedOpen": "Відкрити {title} у новій вкладці",
+    "linkedNewTab": "Відкривається в новій вкладці"
   },
   "tables": {
     "cells": {

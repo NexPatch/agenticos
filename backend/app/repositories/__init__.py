@@ -52,6 +52,7 @@ from app.repositories import retention as retention_repo
 from app.repositories import credential as credential_repo
 from app.repositories import resource_grant as resource_grant_repo
 from app.repositories import group as group_repo
+from app.repositories import linked_app as linked_app_repo
 from app.repositories import directory_mapping as directory_mapping_repo
 from app.repositories import discord_role_mapping as discord_role_mapping_repo
 from app.repositories import skill as skill_repo
@@ -145,6 +146,7 @@ __all__ = [
     "organization_secret_repo",
     "resource_grant_repo",
     "group_repo",
+    "linked_app_repo",
     "directory_mapping_repo",
     "discord_role_mapping_repo",
     "audit_log_repo",

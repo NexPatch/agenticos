@@ -29,6 +29,7 @@ from app.api.deps import (
     ArtifactSvc,
     Auth,
     McpAppSvc,
+    Redis,
     limit_artifact_content,
     limit_artifact_data,
     limit_map_tiles,
@@ -456,10 +457,14 @@ async def artifact_thumbnail(
     artifact_id: UUID,
     service: ArtifactSvc,
     ctx: Auth,
+    redis: Redis,
     version_id: UUID | None = Query(None, description="A version this caller may open"),
 ) -> Any:
-    """A cached preview image without running the page in the listing or loading live records."""
-    return await service.thumbnail(ctx, artifact_id, version_id=version_id)
+    """A stored preview image without running the page in the listing or loading live records.
+
+    Drawn once per version and kept with it, for every reader who may open it.
+    """
+    return await service.thumbnail(ctx, artifact_id, version_id=version_id, redis=redis)
 
 
 @router.get("/{artifact_id}/view", response_model=ArtifactView)

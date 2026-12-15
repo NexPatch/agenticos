@@ -12,6 +12,7 @@ import {
   DeleteArtifactDialog,
 } from "@/components/artifacts/artifact-archive";
 import { ArtifactCard } from "@/components/artifacts/artifact-card";
+import { LinkedAppsSection } from "@/components/artifacts/linked-app-card";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { CatalogLoading } from "@/components/states/catalog-loading";
 import { EmptyState, ErrorState } from "@/components/states";
@@ -32,6 +33,7 @@ import { GroupFilter, NothingSharedWithGroup } from "@/components/groups/group-f
 import { ListFilters } from "@/components/ui/list-filters";
 import { usePermissions, useUrlState } from "@/hooks";
 import { useArtifactAgents, useArtifactListActions, useArtifacts } from "@/hooks/use-artifacts";
+import { useLinkedApps } from "@/hooks/use-linked-apps";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import type { Artifact } from "@/types/artifact";
@@ -72,6 +74,9 @@ export default function ArtifactsPage() {
   const { agents, isLoading: agentsLoading } = useArtifactAgents(
     !isLoadingPermissions && can(Perm.artifactsView),
   );
+  // The organization's own apps elsewhere, above the pages; the server decides
+  // which of them this member may see.
+  const { linkedApps } = useLinkedApps(!isLoadingPermissions && can(Perm.artifactsView));
   // The role's edit right, as the agents and workflows lists gate their menus:
   // the server still decides each page, and refuses one the caller may not change.
   const canEdit = can(Perm.artifactsEdit);
@@ -172,6 +177,7 @@ export default function ArtifactsPage() {
           </div>
         }
       >
+        <LinkedAppsSection apps={linkedApps} search={search} />
         {isLoading || isLoadingPermissions ? (
           <CatalogLoading kind="document" />
         ) : error ? (
