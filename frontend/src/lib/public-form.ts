@@ -74,14 +74,26 @@ export function submitOutcome(status: number, body: unknown): SubmitResult {
   return { status: "failed" };
 }
 
+/** How much of one value the visitor reads before it is cut. */
+export const SHOWN_CHARACTERS = 80;
+
 /**
  * The values as one line of text, for the visitor to read what the page sent.
+ *
+ * Every field is named and its value begins as sent, whitespace collapsed. A value
+ * longer than `SHOWN_CHARACTERS` - a whole summary a page sends along - is cut there
+ * and ends with its full length, so the line stays readable and still says that,
+ * and how much, went.
  *
  * @throws TypeError - A value JSON cannot write, such as a cycle.
  */
 export function describeValues(values: Record<string, unknown>): string {
   return Object.entries(values)
-    .map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+    .map(([key, value]) => {
+      const text = (typeof value === "string" ? value : JSON.stringify(value)).replace(/\s+/g, " ");
+      if (text.length <= SHOWN_CHARACTERS) return `${key}: ${text}`;
+      return `${key}: ${text.slice(0, SHOWN_CHARACTERS).trimEnd()}… (${text.length.toLocaleString()})`;
+    })
     .join(", ");
 }
 
