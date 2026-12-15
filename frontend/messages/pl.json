@@ -15621,6 +15621,9 @@
     "passwordProtected": "Chroniony hasłem",
     "expiresOn": "Wygasa {date}",
     "embedSiteCount": "{count, plural, one {# witryna osadzająca} few {# witryny osadzające} many {# witryn osadzających} other {# witryny osadzającej}}",
+    "linkedTitle": "Własne aplikacje",
+    "linkedOpen": "Otwórz {title} w nowej karcie",
+    "linkedNewTab": "Otwiera się w nowej karcie",
     "tasks": {
       "status": {
         "draft": "Szkic",

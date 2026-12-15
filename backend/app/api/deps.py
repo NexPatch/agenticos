@@ -507,6 +507,7 @@ MemberSvc = Annotated[MemberService, Depends(get_member_service)]
 InvitationSvc = Annotated[InvitationService, Depends(get_invitation_service)]
 InvitationStagingSvc = Annotated[InvitationStagingService, Depends(get_invitation_staging_service)]
 from app.services.group import GroupService
+from app.services.linked_app import LinkedAppService
 from app.services.group_sharing import GroupSharingService
 from app.services.group_quality import GroupQualityService
 from app.services.group_spend import GroupSpendService
@@ -522,6 +523,11 @@ from app.services.directory import (
 def get_group_service(db: DBSession) -> GroupService:
     """Create GroupService instance with database session."""
     return GroupService(db)
+
+
+def get_linked_app_service(db: DBSession) -> LinkedAppService:
+    """Create LinkedAppService instance with database session."""
+    return LinkedAppService(db)
 
 
 def get_group_sharing_service(db: DBSession) -> GroupSharingService:
@@ -563,6 +569,7 @@ def get_directory_sync_service(db: DBSession) -> DirectorySyncService:
 
 
 GroupSvc = Annotated[GroupService, Depends(get_group_service)]
+LinkedAppSvc = Annotated[LinkedAppService, Depends(get_linked_app_service)]
 GroupSharingSvc = Annotated[GroupSharingService, Depends(get_group_sharing_service)]
 GroupSpendSvc = Annotated[GroupSpendService, Depends(get_group_spend_service)]
 GroupQualitySvc = Annotated[GroupQualityService, Depends(get_group_quality_service)]

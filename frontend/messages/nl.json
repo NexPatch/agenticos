@@ -14684,6 +14684,9 @@
     "passwordProtected": "Beveiligd met wachtwoord",
     "expiresOn": "Verloopt {date}",
     "embedSiteCount": "{count, plural, one {# insluitende site} other {# insluitende sites}}",
+    "linkedTitle": "Eigen apps",
+    "linkedOpen": "{title} openen in een nieuw tabblad",
+    "linkedNewTab": "Opent in een nieuw tabblad",
     "tasks": {
       "status": {
         "draft": "Concept",

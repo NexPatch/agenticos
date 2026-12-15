@@ -171,6 +171,11 @@ class LockScope(IntEnum):
     #: it until it commits, so a second save with the same title cannot find the
     #: same one and republish the first save's app instead of making its own.
     ARTIFACT_NAMES_PER_AGENT = 46
+    #: Drawing one page version's stored preview: one render per version across
+    #: every API process, the others wait for the stored image.
+    ARTIFACT_THUMBNAIL = 60
+    #: Fetching one linked app's preview from its host, for the same reason.
+    LINKED_APP_THUMBNAIL = 61
 
 
 def _key(subject: UUID) -> int:

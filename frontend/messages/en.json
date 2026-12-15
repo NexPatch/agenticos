@@ -14807,6 +14807,9 @@
     "passwordProtected": "Password protected",
     "expiresOn": "Expires {date}",
     "embedSiteCount": "{count, plural, one {# embedding site} other {# embedding sites}}",
+    "linkedTitle": "Hosted apps",
+    "linkedOpen": "Open {title} in a new tab",
+    "linkedNewTab": "Opens in a new tab",
     "tasks": {
       "status": {
         "draft": "Draft",

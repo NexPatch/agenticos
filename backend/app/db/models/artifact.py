@@ -40,6 +40,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     UniqueConstraint,
     func,
@@ -357,6 +358,29 @@ class ArtifactVersion(Base, TimestampMixin):
 
     def __repr__(self) -> str:
         return f"<ArtifactVersion(artifact={self.artifact_id}, number={self.number})>"
+
+
+class ArtifactVersionThumbnail(Base, TimestampMixin):
+    """The stored preview image of one version, shared by every reader who may open it.
+
+    A version is immutable and its preview is drawn without live data, so an image
+    stored once stays right for as long as the version is kept - and goes with it.
+    Each API worker kept its own short-lived copy before, which on a deployment
+    running several workers meant a render on almost every listing. Only a drawn
+    image is stored: a failed render is tried again later, never remembered here.
+    """
+
+    __tablename__ = "artifact_version_thumbnails"
+
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("artifact_versions.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    image: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<ArtifactVersionThumbnail(version={self.version_id})>"
 
 
 class ArtifactFollower(Base, TimestampMixin):

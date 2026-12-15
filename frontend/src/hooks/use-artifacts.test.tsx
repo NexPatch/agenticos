@@ -731,6 +731,29 @@ describe("cached static App previews", () => {
     expect(again.result.current.isError).toBe(true);
   });
 
+  it("keeps a named version's preview for good and lets the current one go stale", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.mocked(apiClient.get).mockResolvedValue({
+        version_id: "v1",
+        state: "ready",
+        image: "data:image/jpeg;base64,aA==",
+      });
+      const wrap = cachedWrapper();
+      const named = renderHook(() => useArtifactThumbnail("a", "v1", true), { wrapper: wrap });
+      const current = renderHook(() => useArtifactThumbnail("a", null, true), { wrapper: wrap });
+      await waitFor(() => expect(named.result.current.isSuccess).toBe(true));
+      await waitFor(() => expect(current.result.current.isSuccess).toBe(true));
+      await act(async () => vi.advanceTimersByTimeAsync(6 * 60 * 1000));
+      named.rerender();
+      current.rerender();
+      expect(named.result.current.isStale).toBe(false);
+      expect(current.result.current.isStale).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("fetches a fresh image when a new version is published", async () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       version_id: "v1",

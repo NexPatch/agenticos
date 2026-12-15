@@ -41,6 +41,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.spec import AgentSpec
+from app.clients.redis import RedisClient
 from app.core.audit import record_audit
 from app.core.background import spawn_after_commit
 from app.core.config import settings
@@ -4109,16 +4110,26 @@ class ArtifactService:
         return shown
 
     async def thumbnail(
-        self, ctx: AuthContext, artifact_id: UUID, *, version_id: UUID | None = None
+        self,
+        ctx: AuthContext,
+        artifact_id: UUID,
+        *,
+        version_id: UUID | None = None,
+        redis: RedisClient,
     ) -> ArtifactThumbnailRead:
-        """A cached static preview of a version this caller may open, without live data.
+        """The stored static preview of a version this caller may open, without live data.
 
-        Access and visible-version checks run before the cache. Snapshot data
-        already published in the page is visible; live records and actions are
-        never supplied to the renderer or cached across readers.
+        Access and visible-version checks run before the stored image is read.
+        Snapshot data already published in the page is visible; live records and
+        actions are never supplied to the renderer or stored for other readers.
+        `redis` remembers a failed render for a moment, so it is not retried at once.
+
+        Raises:
+            NotFoundError: The caller may not open the page or the version, or the
+                version was pruned between the check and the read.
         """
         from app.services.artifact_render import RenderRequest
-        from app.services.artifact_thumbnails import render_thumbnail
+        from app.services.artifact_thumbnails import stored_thumbnail
 
         shown = await self.view(ctx, artifact_id, version_id=version_id)
         version = await artifact_repo.get_version(
@@ -4128,11 +4139,15 @@ class ArtifactService:
             raise NotFoundError(
                 message="App version no longer available", details={"artifact_id": str(artifact_id)}
             )
-        source = await _load_version(version, missing="App version no longer available")
-        document = render(version, source, title="", nonce=shown.nonce, live=bool(version.bindings))
-        return await render_thumbnail(
-            version.id, RenderRequest(document=document, nonce=shown.nonce, bindings={})
-        )
+
+        async def draw() -> RenderRequest:
+            source = await _load_version(version, missing="App version no longer available")
+            document = render(
+                version, source, title="", nonce=shown.nonce, live=bool(version.bindings)
+            )
+            return RenderRequest(document=document, nonce=shown.nonce, bindings={})
+
+        return await stored_thumbnail(self.db, redis, version.id, draw)
 
     async def start_action(
         self,

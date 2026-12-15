@@ -43,6 +43,7 @@ from app.db.models.conversation_environment import ConversationEnvironment
 from app.db.models.deployment_settings import DeploymentSettings
 from app.db.models.diagnostics import DiagnosticsIdentity
 from app.db.models.event_source import EventSourceCredential
+from app.db.models.linked_app import LinkedApp
 from app.db.models.mcp_connection import McpConnection
 from app.db.models.organization_secret import OrganizationSecret
 from app.db.models.personal_model_key import PersonalModelKey
@@ -61,7 +62,8 @@ def _org_scope(
     | AgentTrigger
     | WorkflowExposure
     | EventSourceCredential
-    | ProjectFilesystemBinding,
+    | ProjectFilesystemBinding
+    | LinkedApp,
 ) -> VaultScope:
     return VaultScope.organization(row.organization_id)
 
@@ -107,6 +109,7 @@ class SealedTable:
         | WorkflowExposure
         | EventSourceCredential
         | ProjectFilesystemBinding
+        | LinkedApp
         | BrowserSignIn
         | BrowserProfile
         | ConversationEnvironment
@@ -235,6 +238,13 @@ SEALED_TABLES: tuple[SealedTable, ...] = (
         label="project_filesystem_bindings",
         model=ProjectFilesystemBinding,
         columns=("ciphertext",),
+        version_attr="secret_key_version",
+        scope=_org_scope,
+    ),
+    SealedTable(
+        label="linked_apps",
+        model=LinkedApp,
+        columns=("thumbnail_token_encrypted",),
         version_attr="secret_key_version",
         scope=_org_scope,
     ),

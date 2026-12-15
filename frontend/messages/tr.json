@@ -3140,6 +3140,9 @@
     "passwordProtected": "Parola korumalı",
     "expiresOn": "Bitiş: {date}",
     "embedSiteCount": "{count, plural, one {# yerleştirme sitesi} other {# yerleştirme sitesi}}",
+    "linkedTitle": "Barındırılan uygulamalar",
+    "linkedOpen": "{title} uygulamasını yeni sekmede aç",
+    "linkedNewTab": "Yeni sekmede açılır",
     "tasks": {
       "status": {
         "draft": "Taslak",
