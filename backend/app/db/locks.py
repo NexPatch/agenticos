@@ -159,6 +159,11 @@ class LockScope(IntEnum):
     #: Profile currency validation shares this deployment-wide lock; replacing
     #: exchange rates takes it exclusively before checking current profile use.
     DEPLOYMENT_CURRENCY = 43
+    #: Drawing one page version's stored preview: one render per version across
+    #: every API process, the others wait for the stored image.
+    ARTIFACT_THUMBNAIL = 60
+    #: Fetching one linked app's preview from its host, for the same reason.
+    LINKED_APP_THUMBNAIL = 61
 
 
 def _key(subject: UUID) -> int:

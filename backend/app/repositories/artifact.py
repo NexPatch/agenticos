@@ -24,6 +24,7 @@ from app.db.models.artifact import (
     Artifact,
     ArtifactFollower,
     ArtifactVersion,
+    ArtifactVersionThumbnail,
     ConsentState,
 )
 from app.db.models.conversation import Conversation
@@ -575,6 +576,26 @@ async def get_version(
         where.append(ArtifactVersion.artifact_id == artifact_id)
     result = await db.execute(select(ArtifactVersion).where(*where))
     return result.scalar_one_or_none()
+
+
+async def get_thumbnail(db: AsyncSession, version_id: UUID) -> bytes | None:
+    """The stored preview image of one version, if one was drawn."""
+    result = await db.execute(
+        select(ArtifactVersionThumbnail.image).where(
+            ArtifactVersionThumbnail.version_id == version_id
+        )
+    )
+    return result.scalar_one_or_none()
+
+
+async def store_thumbnail(db: AsyncSession, *, version_id: UUID, image: bytes) -> None:
+    """Keep a version's preview; a version drawn twice keeps the first image."""
+    await db.execute(
+        pg_insert(ArtifactVersionThumbnail)
+        .values(version_id=version_id, image=image)
+        .on_conflict_do_nothing(index_elements=[ArtifactVersionThumbnail.version_id])
+    )
+    await db.flush()
 
 
 async def get_version_with_artifact(

@@ -13375,7 +13375,10 @@
     "linkSettings": "Configurações do link",
     "passwordProtected": "Protegido por senha",
     "expiresOn": "Expira em {date}",
-    "embedSiteCount": "{count, plural, one {# site incorporador} other {# sites incorporadores}}"
+    "embedSiteCount": "{count, plural, one {# site incorporador} other {# sites incorporadores}}",
+    "linkedTitle": "Apps hospedados",
+    "linkedOpen": "Abrir {title} em uma nova aba",
+    "linkedNewTab": "Abre em uma nova aba"
   },
   "tables": {
     "cells": {

@@ -6,7 +6,8 @@ import { useArtifactThumbnail } from "@/hooks/use-artifacts";
 import { cn } from "@/lib/utils";
 import { PreviewSkeleton } from "@/components/ui/preview-skeleton";
 
-function useSeen(ref: React.RefObject<HTMLElement | null>): boolean {
+/** Whether the element has come near the viewport; it stays true once it has. */
+export function useSeen(ref: React.RefObject<HTMLElement | null>): boolean {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const element = ref.current;
@@ -23,6 +24,13 @@ function useSeen(ref: React.RefObject<HTMLElement | null>): boolean {
   return seen;
 }
 
+/** What a preview query answers, as far as drawing it goes. */
+export interface PreviewQuery {
+  data?: { state: "ready" | "unavailable"; image: string | null };
+  isPending?: boolean;
+  isError?: boolean;
+}
+
 /** A cached image: opening a listing never runs every App's scripts again. */
 export function ArtifactThumbnail({
   artifactId,
@@ -36,6 +44,25 @@ export function ArtifactThumbnail({
   const box = useRef<HTMLDivElement>(null);
   const seen = useSeen(box);
   const query = useArtifactThumbnail(artifactId, versionId, seen);
+  return <PreviewImage box={box} seen={seen} query={query} title={title} />;
+}
+
+/**
+ * A stored preview image, or the placeholder lines while there is none. The
+ * caller owns the query, so a page's preview and a linked app's screenshot
+ * draw the same way.
+ */
+export function PreviewImage({
+  box,
+  seen,
+  query,
+  title,
+}: {
+  box: React.RefObject<HTMLDivElement | null>;
+  seen: boolean;
+  query: PreviewQuery;
+  title: string;
+}) {
   const image = query.data?.state === "ready" ? query.data.image : null;
   const [decoded, setDecoded] = useState<string | null>(null);
   const [failedImage, setFailedImage] = useState<string | null>(null);

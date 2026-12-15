@@ -23,6 +23,15 @@ Two things are versioned separately from this file and worth knowing about:
 
 - The workflow step **Send an email** can attach up to five files of the run, such as a PDF an earlier step rendered, at most 10 MB together. A file the run may not read stops the step before anyone is mailed.
 - A **Form** trigger's field can take its value from the form's link: **From the form's link** on the field's row fills it from the query parameter of the same name, into the box for the visitor to change or, for a field that is not required, without a box at all. A page that links to the form can so hand on what it already knows, such as a result or a campaign tag, without asking the visitor to type it again. A hidden value that does not fit its field is left out. Fields declare it as `from_link` (`never`, `prefill`, `hidden`); every existing field stays `never`. See [From a form](docs/workflows.md#from-a-form).
+- **Linked apps**: an organization's own web apps that run elsewhere appear in the **Apps** gallery, in a section of their own above the published pages, and open in a new tab. An administrator (`org:settings`) puts and removes them by name through `PUT` and `DELETE /api/v1/orgs/{org_id}/linked-apps/{name}`; members list the ones their audience reaches (the whole organization, one group by name, or administrators only) through `GET /api/v1/orgs/{org_id}/linked-apps`. An app's screenshot is fetched from its host's `thumbnail_url` with a write-only token sealed in the vault, kept with its ETag and revalidated at most every ten minutes; `GET .../linked-apps/{name}/thumbnail` serves it to members who may see the app.
+
+### Changed
+
+- An App's preview in the **Apps** gallery is drawn once per version and stored, for every reader and every API process, instead of in each process's memory for 30 minutes. Two requests for the same undrawn version render it once; a failed render is not stored, and is not tried again for a minute.
+
+### Upgrading
+
+- The migration `0414_linked_apps_thumbnails` adds the empty tables `linked_apps` and `artifact_version_thumbnails`. Previews are drawn again on first view after the upgrade. `vault-rotate` re-wraps linked apps' screenshot tokens.
 
 ## [1.110.0] - 2026-12-06
 

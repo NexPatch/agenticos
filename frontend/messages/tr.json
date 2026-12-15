@@ -2647,7 +2647,10 @@
     "linkSettings": "Bağlantı ayarları",
     "passwordProtected": "Parola korumalı",
     "expiresOn": "Bitiş: {date}",
-    "embedSiteCount": "{count, plural, one {# yerleştirme sitesi} other {# yerleştirme sitesi}}"
+    "embedSiteCount": "{count, plural, one {# yerleştirme sitesi} other {# yerleştirme sitesi}}",
+    "linkedTitle": "Barındırılan uygulamalar",
+    "linkedOpen": "{title} uygulamasını yeni sekmede aç",
+    "linkedNewTab": "Yeni sekmede açılır"
   },
   "mcpOauth": {
     "title": "{client} sizin adınıza işlem yapmak istiyor",
