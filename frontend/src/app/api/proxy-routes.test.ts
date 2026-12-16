@@ -83,6 +83,7 @@ import * as orgGroupShareable from "./orgs/[id]/groups/[groupId]/shareable/route
 import * as orgGroupQuality from "./orgs/[id]/groups/[groupId]/quality/route";
 import * as orgGroupShares from "./orgs/[id]/groups/[groupId]/shares/route";
 import * as orgGroupSpendCsv from "./orgs/[id]/groups/[groupId]/spend.csv/route";
+import * as orgLinkedApps from "./orgs/[id]/linked-apps/[[...path]]/route";
 import * as orgDirectoryMappings from "./orgs/[id]/directory-mappings/route";
 import * as orgDirectoryMapping from "./orgs/[id]/directory-mappings/[mappingId]/route";
 import * as providers from "./providers/[[...path]]/route";
@@ -199,6 +200,7 @@ const MOUNTED: [string, Record<string, unknown>][] = [
   ["orgs/[id]/groups/[groupId]/quality", orgGroupQuality],
   ["orgs/[id]/groups/[groupId]/shares", orgGroupShares],
   ["orgs/[id]/groups/[groupId]/spend.csv", orgGroupSpendCsv],
+  ["orgs/[id]/linked-apps/[[...path]]", orgLinkedApps],
   ["orgs/[id]/directory-mappings", orgDirectoryMappings],
   ["orgs/[id]/directory-mappings/[mappingId]", orgDirectoryMapping],
   ["providers", providers],
