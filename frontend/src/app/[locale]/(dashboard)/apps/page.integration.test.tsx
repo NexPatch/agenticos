@@ -159,6 +159,47 @@ describe("the artifacts list", () => {
     }
   });
 
+  it("shows the own apps of the fallback organization when none is selected", async () => {
+    // Nothing picked in the switcher: requests carry no organization and the
+    // server serves the default one, which the linked apps' path has to name.
+    useOrgStore.setState({ activeOrgId: null });
+    vi.mocked(apiClient.get).mockImplementation((path: string) => {
+      if (path === "/apps/agents") return Promise.resolve({ items: [] });
+      if (path === "/orgs") {
+        return Promise.resolve({
+          items: [
+            { id: "org-2", name: "Other", is_default: false, is_personal: false },
+            { id: "org-1", name: "NexPatch", is_default: true, is_personal: false },
+          ],
+          total: 2,
+        });
+      }
+      if (path === "/orgs/org-1/linked-apps") {
+        return Promise.resolve({
+          items: [
+            {
+              name: "prozessaufnahme",
+              title: "Prozessaufnahme",
+              description: null,
+              icon: null,
+              url: "https://prozessaufnahme.apps.example.com/",
+              audience: { kind: "organization" },
+              thumbnail_url: null,
+              has_thumbnail_token: false,
+              created_at: "2026-12-15T10:00:00Z",
+              updated_at: null,
+            },
+          ],
+          total: 1,
+        });
+      }
+      return Promise.resolve({ items: [page()], total: 1 });
+    });
+    render(<ArtifactsPage />, { wrapper });
+    const hosted = await screen.findByRole("region", { name: "Hosted apps" });
+    expect(within(hosted).getByText("Prozessaufnahme")).toBeInTheDocument();
+  });
+
   it("offers the archive even when every page is archived and the list is empty", async () => {
     serve([], []);
     render(<ArtifactsPage />, { wrapper });
