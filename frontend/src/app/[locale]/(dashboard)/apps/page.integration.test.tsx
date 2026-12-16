@@ -67,10 +67,15 @@ function page(overrides: Partial<Artifact> = {}): Artifact {
   };
 }
 
-/** Answers the list by whether it asked for archived pages, and the agent filter with none. */
+/**
+ * Answers the list by whether it asked for archived pages, and the agent filter,
+ * the organizations and the linked apps with none.
+ */
 function serve(live: Artifact[], all: Artifact[]) {
   vi.mocked(apiClient.get).mockImplementation((path: string) => {
-    if (path === "/apps/agents") return Promise.resolve({ items: [] });
+    if (path === "/apps/agents" || path === "/orgs" || path.endsWith("/linked-apps")) {
+      return Promise.resolve({ items: [], total: 0 });
+    }
     const items = path.includes("include_archived=true") ? all : live;
     return Promise.resolve({ items, total: items.length });
   });
@@ -120,7 +125,7 @@ describe("the artifacts list", () => {
   it("shows the organization's own apps above its pages, narrowed by the search", async () => {
     useOrgStore.setState({ activeOrgId: "org-1" });
     vi.mocked(apiClient.get).mockImplementation((path: string) => {
-      if (path === "/apps/agents") return Promise.resolve({ items: [] });
+      if (path === "/apps/agents" || path === "/orgs") return Promise.resolve({ items: [] });
       if (path === "/orgs/org-1/linked-apps") {
         return Promise.resolve({
           items: [
