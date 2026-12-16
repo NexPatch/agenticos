@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { useTenantId } from "@/hooks/use-organizations";
 import { apiClient } from "@/lib/api-client";
 import { qk } from "@/lib/query-keys";
-import { useAuthStore, useOrgStore } from "@/stores";
+import { useAuthStore } from "@/stores";
 import type { LinkedApp, LinkedAppList, LinkedAppThumbnail } from "@/types/linked-app";
 
 const NO_APPS: LinkedApp[] = [];
@@ -12,9 +13,13 @@ const NO_APPS: LinkedApp[] = [];
 /**
  * The organization's linked apps the caller may see: its own web apps that run
  * elsewhere, shown above the published pages. The server decides who sees which.
+ *
+ * The organization is the tenant, not the selection: nothing is selected until
+ * somebody picks one, and the page's other lists are then served by the
+ * fallback organization, which this one has to name in its path.
  */
 export function useLinkedApps(enabled: boolean) {
-  const org = useOrgStore((state) => state.activeOrgId);
+  const org = useTenantId();
   const { data, isLoading, error } = useQuery({
     queryKey: qk.linkedApps.list(org ?? ""),
     queryFn: () => apiClient.get<LinkedAppList>(`/orgs/${org}/linked-apps`),
@@ -35,7 +40,7 @@ class ThumbnailBusy extends Error {}
  * host at most every few minutes, so the console keeps its copy as long.
  */
 export function useLinkedAppThumbnail(name: string, enabled: boolean) {
-  const org = useOrgStore((state) => state.activeOrgId);
+  const org = useTenantId();
   const user = useAuthStore((state) => state.user?.id ?? null);
   return useQuery({
     queryKey: qk.linkedApps.thumbnail(org ?? "", name, user),
