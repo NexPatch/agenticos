@@ -5,9 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLinkedApps, useLinkedAppThumbnail } from "./use-linked-apps";
 import { apiClient } from "@/lib/api-client";
-import { useAuthStore, useOrgStore } from "@/stores";
+import { useAuthStore } from "@/stores";
 
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: vi.fn() } }));
+let tenant: string | null = "org-1";
+vi.mock("@/hooks/use-organizations", () => ({ useTenantId: () => tenant }));
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -29,13 +31,15 @@ const APP = {
 
 beforeEach(() => {
   vi.mocked(apiClient.get).mockReset();
-  useOrgStore.setState({ activeOrgId: "org-1" });
+  tenant = "org-1";
   useAuthStore.setState({ user: { id: "u1" } } as never);
 });
-afterEach(() => useOrgStore.setState({ activeOrgId: null }));
+afterEach(() => {
+  tenant = null;
+});
 
 describe("useLinkedApps", () => {
-  it("reads the active organization's linked apps", async () => {
+  it("reads the tenant's linked apps", async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ items: [APP], total: 1 });
     const { result } = renderHook(() => useLinkedApps(true), { wrapper });
     await waitFor(() => expect(result.current.linkedApps).toEqual([APP]));
@@ -44,7 +48,7 @@ describe("useLinkedApps", () => {
 
   it("asks nothing without permission or an organization, and answers none", () => {
     const denied = renderHook(() => useLinkedApps(false), { wrapper });
-    useOrgStore.setState({ activeOrgId: null });
+    tenant = null;
     const orphan = renderHook(() => useLinkedApps(true), { wrapper });
     expect(denied.result.current.linkedApps).toEqual([]);
     expect(orphan.result.current.linkedApps).toEqual([]);
