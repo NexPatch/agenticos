@@ -164,6 +164,7 @@ class TestPutBody:
         with pytest.raises(ValidationError):
             _put(audience={"kind": "everyone"})
 
+    @pytest.mark.security
     def test_the_token_is_held_as_a_secret_and_a_screenshot_source_is_optional(self) -> None:
         body = _put(thumbnail_url=None, thumbnail_token=None)
         assert body.thumbnail_url is None and body.thumbnail_token is None

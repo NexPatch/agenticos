@@ -44,6 +44,7 @@ class InputField(BaseModel):
     )
     from_link: FromLink = Field(
         default="never",
+        title="From the link",
         description="Whether a form's page fills the field from its link's query parameter of the same name",
     )
 

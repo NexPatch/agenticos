@@ -13104,7 +13104,14 @@
       "jsonSchema": "JSON Schema",
       "formatHint": "Choisissez des champs simples ou un contrat JSON Schema. Chaque format enregistré est conservé tant que ce déclencheur reste ouvert ; seul le format sélectionné est enregistré dans le workflow.",
       "schemaHint": "Utilisez JSON Schema Draft 2020-12 pour les objets imbriqués, les tableaux et les références. Les entrées sont vérifiées avant le début d’un run.",
-      "schemaInvalid": "Saisissez un objet JSON. Cette modification n’a pas été enregistrée."
+      "schemaInvalid": "Saisissez un objet JSON. Cette modification n’a pas été enregistrée.",
+      "fromLink": "Depuis le lien du formulaire",
+      "fromLinkOptions": {
+        "never": "Pas depuis le lien",
+        "prefill": "Prérempli depuis le lien",
+        "hidden": "Depuis le lien, sans champ"
+      },
+      "fromLinkHint": "Le lien du formulaire remplit ce champ avec ?{name}=… ajouté à son adresse."
     },
     "pickerHostLabel": "Hôte sandbox",
     "pickerHostDefault": "L’hôte par défaut de l’organisation",
@@ -22121,6 +22128,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "Ce que propose un choix"
+          },
+          "fields__items__from_link": {
+            "title": "Depuis le lien",
+            "description": "Si la page d'un formulaire remplit le champ avec le paramètre de même nom de la requête de son lien"
           }
         }
       },
@@ -22387,6 +22398,22 @@
           "body": {
             "title": "Corps",
             "description": "Texte brut."
+          },
+          "attachments": {
+            "title": "Pièces jointes",
+            "description": "Fichiers de l'exécution joints à chaque copie, 10 Mo au plus au total."
+          },
+          "attachments__items__kind": {
+            "title": "Type"
+          },
+          "attachments__items__file_id": {
+            "title": "ID du fichier"
+          },
+          "attachments__items__content_type": {
+            "title": "Type de contenu"
+          },
+          "attachments__items__byte_size": {
+            "title": "Taille en octets"
           }
         }
       },
@@ -24019,6 +24046,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "Ce que propose un choix"
+          },
+          "fields__items__from_link": {
+            "title": "Depuis le lien",
+            "description": "Si la page d'un formulaire remplit le champ avec le paramètre de même nom de la requête de son lien"
           }
         }
       },
@@ -24095,6 +24126,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "Ce que propose un choix"
+          },
+          "fields__items__from_link": {
+            "title": "Depuis le lien",
+            "description": "Si la page d'un formulaire remplit le champ avec le paramètre de même nom de la requête de son lien"
           }
         }
       },
@@ -24219,6 +24254,10 @@
           "fields__items__options": {
             "title": "Options",
             "description": "Ce que propose un choix"
+          },
+          "fields__items__from_link": {
+            "title": "Depuis le lien",
+            "description": "Si la page d'un formulaire remplit le champ avec le paramètre de même nom de la requête de son lien"
           }
         }
       },

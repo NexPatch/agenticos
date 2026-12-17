@@ -1122,7 +1122,14 @@
       "jsonSchema": "JSON Schema",
       "formatHint": "Basit alanları veya JSON Schema sözleşmesini seçin. Bu tetikleyici açıkken her kayıtlı biçim korunur; workflow’a yalnızca seçilen biçim kaydedilir.",
       "schemaHint": "İç içe nesneler, diziler ve referanslar için JSON Schema Draft 2020-12 kullanın. Girdiler run başlamadan önce doğrulanır.",
-      "schemaInvalid": "Bir JSON nesnesi girin. Bu değişiklik kaydedilmedi."
+      "schemaInvalid": "Bir JSON nesnesi girin. Bu değişiklik kaydedilmedi.",
+      "fromLink": "Formun bağlantısından",
+      "fromLinkOptions": {
+        "never": "Bağlantıdan değil",
+        "prefill": "Bağlantıdan doldurulur",
+        "hidden": "Bağlantıdan, kutu olmadan"
+      },
+      "fromLinkHint": "Formun bağlantısı, adresine ?{name}=… eklendiğinde bunu doldurur."
     },
     "categoryHint": {
       "triggers": "run nasıl başlar?",
@@ -18818,6 +18825,10 @@
           "fields__items__options": {
             "title": "Seçenekler",
             "description": "Bir seçimin sunduğu seçenekler"
+          },
+          "fields__items__from_link": {
+            "title": "Bağlantıdan",
+            "description": "Bir formun sayfasının alanı, bağlantısındaki aynı adlı sorgu parametresinden doldurup doldurmadığı"
           }
         }
       },
@@ -19084,6 +19095,22 @@
           "body": {
             "title": "Gövde",
             "description": "Düz metin."
+          },
+          "attachments": {
+            "title": "Ekler",
+            "description": "Her kopyayla giden, çalıştırmaya ait dosyalar; toplamda en fazla 10 MB."
+          },
+          "attachments__items__kind": {
+            "title": "Tür"
+          },
+          "attachments__items__file_id": {
+            "title": "Dosya kimliği"
+          },
+          "attachments__items__content_type": {
+            "title": "İçerik türü"
+          },
+          "attachments__items__byte_size": {
+            "title": "Bayt cinsinden boyut"
           }
         }
       },
@@ -20716,6 +20743,10 @@
           "fields__items__options": {
             "title": "Seçenekler",
             "description": "Bir seçimin sunduğu seçenekler"
+          },
+          "fields__items__from_link": {
+            "title": "Bağlantıdan",
+            "description": "Bir formun sayfasının alanı, bağlantısındaki aynı adlı sorgu parametresinden doldurup doldurmadığı"
           }
         }
       },
@@ -20792,6 +20823,10 @@
           "fields__items__options": {
             "title": "Seçenekler",
             "description": "Bir seçimin sunduğu seçenekler"
+          },
+          "fields__items__from_link": {
+            "title": "Bağlantıdan",
+            "description": "Bir formun sayfasının alanı, bağlantısındaki aynı adlı sorgu parametresinden doldurup doldurmadığı"
           }
         }
       },
@@ -20928,6 +20963,10 @@
           "fields__items__options": {
             "title": "Seçenekler",
             "description": "Bir seçimin sunduğu seçenekler"
+          },
+          "fields__items__from_link": {
+            "title": "Bağlantıdan",
+            "description": "Bir formun sayfasının alanı, bağlantısındaki aynı adlı sorgu parametresinden doldurup doldurmadığı"
           }
         }
       },

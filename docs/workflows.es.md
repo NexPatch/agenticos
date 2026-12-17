@@ -1,5 +1,5 @@
 ---
-source_sha: "b353004a29b6"
+source_sha: "48b762c423bc"
 ---
 
 # Workflows { #workflows }
@@ -1340,7 +1340,9 @@ parámetro de la dirección que lleva el mismo nombre: **Filled in from the link
 el valor en la casilla para que el visitante lo cambie, **From the link, without a
 box** lo envía sin mostrar ninguna. Así una página que enlaza al formulario le pasa
 lo que ya sabe, como un resultado o una etiqueta de campaña:
-`/f/<link>?offer=review&utm_source=newsletter`. Cualquiera puede escribir un enlace
+`/f/<link>?offer=review&utm_source=newsletter`.
+
+Cualquiera puede escribir un enlace
 así, de modo que un valor que llega por él es una respuesta como cualquier otra, no
 algo que el formulario garantice. Un campo sin casilla no puede ser obligatorio, y un
 valor suyo que no encaja con el campo se omite en lugar de enviarse.

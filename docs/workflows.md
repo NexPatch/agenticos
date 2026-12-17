@@ -1259,7 +1259,9 @@ field's row, offered by the Form trigger alone, fills it from the query paramete
 the same name: **Filled in from the link** puts the value in the box for the visitor
 to change, **From the link, without a box** sends it without showing one. A page that
 links to the form hands on what it already knows that way, such as a result or a
-campaign tag: `/f/<link>?offer=review&utm_source=newsletter`. Anyone can write such a
+campaign tag: `/f/<link>?offer=review&utm_source=newsletter`.
+
+Anyone can write such a
 link, so a value from it is an answer like any other, not something the form vouches
 for. A field without a box cannot be required, and a value of one that does not fit
 the field is left out rather than sent.

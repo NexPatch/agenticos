@@ -1,5 +1,5 @@
 ---
-source_sha: "b353004a29b6"
+source_sha: "48b762c423bc"
 ---
 
 # Workflows { #workflows }
@@ -1296,7 +1296,9 @@ pola, oferowane tylko przez wyzwalacz Form, wypełnia je parametrem adresu o tej
 nazwie: **Filled in from the link** wpisuje wartość do pola, które odwiedzający może
 zmienić, **From the link, without a box** wysyła ją bez pokazywania pola. Tak strona,
 która linkuje do formularza, przekazuje to, co już wie, na przykład wynik albo
-oznaczenie kampanii: `/f/<link>?offer=review&utm_source=newsletter`. Taki link może
+oznaczenie kampanii: `/f/<link>?offer=review&utm_source=newsletter`.
+
+Taki link może
 napisać każdy, więc wartość z niego jest odpowiedzią jak każda inna, a nie czymś, za
 co formularz ręczy. Pole bez okienka nie może być wymagane, a jego wartość, która nie
 pasuje do pola, jest pomijana zamiast wysłana.

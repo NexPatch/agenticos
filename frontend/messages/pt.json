@@ -13699,7 +13699,14 @@
       "jsonSchema": "JSON Schema",
       "formatHint": "Escolha campos simples ou um contrato JSON Schema. Cada formato salvo é mantido enquanto este gatilho estiver aberto; somente o formato selecionado é salvo no fluxo.",
       "schemaHint": "Use JSON Schema Draft 2020-12 para objetos aninhados, arrays e referências. As entradas são verificadas antes de a execução começar.",
-      "schemaInvalid": "Digite um objeto JSON. Esta edição não foi salva."
+      "schemaInvalid": "Digite um objeto JSON. Esta edição não foi salva.",
+      "fromLink": "Do link do formulário",
+      "fromLinkOptions": {
+        "never": "Não do link",
+        "prefill": "Preenchido a partir do link",
+        "hidden": "Do link, sem campo"
+      },
+      "fromLinkHint": "O link do formulário preenche isto com ?{name}=… adicionado ao endereço."
     },
     "pickerHostLabel": "Host de sandbox",
     "pickerHostDefault": "O host padrão da organização",
@@ -23906,6 +23913,10 @@
           "fields__items__options": {
             "title": "Opções",
             "description": "O que uma escolha oferece"
+          },
+          "fields__items__from_link": {
+            "title": "Do link",
+            "description": "Se a página de um formulário preenche o campo com o parâmetro de consulta de mesmo nome do seu link"
           }
         }
       },
@@ -24172,6 +24183,22 @@
           "body": {
             "title": "Corpo",
             "description": "Texto simples."
+          },
+          "attachments": {
+            "title": "Anexos",
+            "description": "Arquivos da execução que vão com cada cópia, no máximo 10 MB no total."
+          },
+          "attachments__items__kind": {
+            "title": "Tipo"
+          },
+          "attachments__items__file_id": {
+            "title": "ID do arquivo"
+          },
+          "attachments__items__content_type": {
+            "title": "Tipo de conteúdo"
+          },
+          "attachments__items__byte_size": {
+            "title": "Tamanho em bytes"
           }
         }
       },
@@ -25804,6 +25831,10 @@
           "fields__items__options": {
             "title": "Opções",
             "description": "O que uma escolha oferece"
+          },
+          "fields__items__from_link": {
+            "title": "Do link",
+            "description": "Se a página de um formulário preenche o campo com o parâmetro de consulta de mesmo nome do seu link"
           }
         }
       },
@@ -25880,6 +25911,10 @@
           "fields__items__options": {
             "title": "Opções",
             "description": "O que uma escolha oferece"
+          },
+          "fields__items__from_link": {
+            "title": "Do link",
+            "description": "Se a página de um formulário preenche o campo com o parâmetro de consulta de mesmo nome do seu link"
           }
         }
       },
@@ -26004,6 +26039,10 @@
           "fields__items__options": {
             "title": "Opções",
             "description": "O que uma escolha oferece"
+          },
+          "fields__items__from_link": {
+            "title": "Do link",
+            "description": "Se a página de um formulário preenche o campo com o parâmetro de consulta de mesmo nome do seu link"
           }
         }
       },

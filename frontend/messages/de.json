@@ -23640,6 +23640,22 @@
           "body": {
             "title": "Nachrichtentext",
             "description": "Reiner Text."
+          },
+          "attachments": {
+            "title": "Anhänge",
+            "description": "Dateien des Laufs, die jeder Kopie beiliegen, zusammen höchstens 10 MB."
+          },
+          "attachments__items__kind": {
+            "title": "Art"
+          },
+          "attachments__items__file_id": {
+            "title": "Datei-ID"
+          },
+          "attachments__items__content_type": {
+            "title": "Inhaltstyp"
+          },
+          "attachments__items__byte_size": {
+            "title": "Größe in Bytes"
           }
         }
       },

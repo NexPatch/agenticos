@@ -1,5 +1,5 @@
 ---
-source_sha: "b353004a29b6"
+source_sha: "48b762c423bc"
 ---
 
 # Workflows { #workflows }
@@ -1412,7 +1412,9 @@ dem gleichnamigen Parameter der Adresse: **Aus dem Link vorausgefüllt** setzt d
 Wert ins Feld, wo die besuchende Person ihn ändern kann, **Aus dem Link, ohne Feld**
 sendet ihn, ohne ein Feld zu zeigen. So gibt eine Seite, die auf das Formular
 verlinkt, weiter, was sie schon weiß, etwa ein Ergebnis oder eine Kampagnenkennung:
-`/f/<link>?offer=review&utm_source=newsletter`. Einen solchen Link kann jede Person
+`/f/<link>?offer=review&utm_source=newsletter`.
+
+Einen solchen Link kann jede Person
 schreiben, ein Wert daraus ist also eine Antwort wie jede andere und nichts, wofür das
 Formular bürgt. Ein Feld ohne Eingabefeld kann nicht Pflicht sein, und ein Wert dafür,
 der nicht zum Feld passt, wird weggelassen statt gesendet.

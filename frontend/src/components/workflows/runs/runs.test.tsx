@@ -408,6 +408,7 @@ describe("StartRunDialog with declared fields", () => {
       required: true,
       description: null,
       options: [],
+      from_link: "never",
     },
     {
       name: "annexes",
@@ -416,6 +417,7 @@ describe("StartRunDialog with declared fields", () => {
       required: false,
       description: "Anything signed with it",
       options: [],
+      from_link: "never",
     },
   ];
 

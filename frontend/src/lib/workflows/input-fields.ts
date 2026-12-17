@@ -251,6 +251,8 @@ export function linkedValues(
 ): Record<string, FormValue> {
   const values: Record<string, FormValue> = {};
   for (const field of fields) {
+    // A link carries text only: a file field is never filled from it.
+    if (isFileField(field)) continue;
     const raw = field.from_link === "never" ? undefined : query[field.name];
     if (raw === undefined) continue;
     const all = typeof raw === "string" ? [raw] : raw;
@@ -263,7 +265,7 @@ export function linkedValues(
           ? all.join("\n")
           : first;
     if (field.from_link === "hidden") {
-      const fits = fieldValue(field, value);
+      const fits = fieldValue(field, value, undefined);
       if (fits !== null && "problem" in fits) continue;
     }
     values[field.name] = value;

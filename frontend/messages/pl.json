@@ -14636,7 +14636,14 @@
       "jsonSchema": "JSON Schema",
       "formatHint": "Wybierz proste pola lub kontrakt JSON Schema. Oba zapisane formaty są zachowane, dopóki ten wyzwalacz pozostaje otwarty; tylko wybrany format jest zapisywany w workflow.",
       "schemaHint": "Użyj JSON Schema 2020-12 dla zagnieżdżonych obiektów, tablic i referencji. Dane są sprawdzane przed rozpoczęciem runu.",
-      "schemaInvalid": "Wpisz obiekt JSON. Ta zmiana nie została zapisana."
+      "schemaInvalid": "Wpisz obiekt JSON. Ta zmiana nie została zapisana.",
+      "fromLink": "Z linku formularza",
+      "fromLinkOptions": {
+        "never": "Nie z linku",
+        "prefill": "Wypełnione z linku",
+        "hidden": "Z linku, bez pola"
+      },
+      "fromLinkHint": "Link formularza wypełnia to pole przez ?{name}=… dodane do jego adresu."
     },
     "pickerHostLabel": "Host sandboxa",
     "pickerHostDefault": "Domyślny host organizacji",
@@ -23812,6 +23819,10 @@
           "fields__items__options": {
             "title": "Opcje",
             "description": "Co oferuje pole wyboru"
+          },
+          "fields__items__from_link": {
+            "title": "Z linku",
+            "description": "Czy strona formularza wypełnia pole parametrem o tej samej nazwie z zapytania jej linku"
           }
         }
       },
@@ -24078,6 +24089,22 @@
           "body": {
             "title": "Treść",
             "description": "Zwykły tekst."
+          },
+          "attachments": {
+            "title": "Załączniki",
+            "description": "Pliki przebiegu dołączane do każdej kopii, łącznie najwyżej 10 MB."
+          },
+          "attachments__items__kind": {
+            "title": "Rodzaj"
+          },
+          "attachments__items__file_id": {
+            "title": "Identyfikator pliku"
+          },
+          "attachments__items__content_type": {
+            "title": "Typ zawartości"
+          },
+          "attachments__items__byte_size": {
+            "title": "Rozmiar w bajtach"
           }
         }
       },
@@ -25710,6 +25737,10 @@
           "fields__items__options": {
             "title": "Opcje",
             "description": "Co oferuje pole wyboru"
+          },
+          "fields__items__from_link": {
+            "title": "Z linku",
+            "description": "Czy strona formularza wypełnia pole parametrem o tej samej nazwie z zapytania jej linku"
           }
         }
       },
@@ -25786,6 +25817,10 @@
           "fields__items__options": {
             "title": "Opcje",
             "description": "Co oferuje pole wyboru"
+          },
+          "fields__items__from_link": {
+            "title": "Z linku",
+            "description": "Czy strona formularza wypełnia pole parametrem o tej samej nazwie z zapytania jej linku"
           }
         }
       },
@@ -25922,6 +25957,10 @@
           "fields__items__options": {
             "title": "Opcje",
             "description": "Co oferuje pole wyboru"
+          },
+          "fields__items__from_link": {
+            "title": "Z linku",
+            "description": "Czy strona formularza wypełnia pole parametrem o tej samej nazwie z zapytania jej linku"
           }
         }
       },

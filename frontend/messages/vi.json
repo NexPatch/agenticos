@@ -13775,7 +13775,14 @@
       "jsonSchema": "JSON Schema",
       "formatHint": "Chọn trường đơn giản hoặc hợp đồng JSON Schema. Mỗi định dạng đã lưu được giữ trong khi trình kích hoạt này còn mở; chỉ định dạng được chọn mới được lưu vào quy trình.",
       "schemaHint": "Dùng JSON Schema Draft 2020-12 cho đối tượng lồng nhau, mảng và tham chiếu. Đầu vào được kiểm tra trước khi run bắt đầu.",
-      "schemaInvalid": "Hãy nhập một đối tượng JSON. Chỉnh sửa này chưa được lưu."
+      "schemaInvalid": "Hãy nhập một đối tượng JSON. Chỉnh sửa này chưa được lưu.",
+      "fromLink": "Từ liên kết của biểu mẫu",
+      "fromLinkOptions": {
+        "never": "Không lấy từ liên kết",
+        "prefill": "Điền sẵn từ liên kết",
+        "hidden": "Từ liên kết, không có ô"
+      },
+      "fromLinkHint": "Liên kết của biểu mẫu điền giá trị này khi thêm ?{name}=… vào địa chỉ."
     },
     "pickerHostLabel": "Máy chủ sandbox",
     "pickerHostDefault": "Máy chủ mặc định của tổ chức",
@@ -23942,6 +23949,10 @@
           "fields__items__options": {
             "title": "Tuỳ chọn",
             "description": "Những gì một lựa chọn cung cấp"
+          },
+          "fields__items__from_link": {
+            "title": "Từ liên kết",
+            "description": "Trang của biểu mẫu có điền trường này từ tham số truy vấn cùng tên trong liên kết hay không"
           }
         }
       },
@@ -24208,6 +24219,22 @@
           "body": {
             "title": "Nội dung",
             "description": "Văn bản thuần."
+          },
+          "attachments": {
+            "title": "Tệp đính kèm",
+            "description": "Các tệp của lần chạy đi kèm mỗi bản, tổng cộng tối đa 10 MB."
+          },
+          "attachments__items__kind": {
+            "title": "Loại"
+          },
+          "attachments__items__file_id": {
+            "title": "ID tệp"
+          },
+          "attachments__items__content_type": {
+            "title": "Kiểu nội dung"
+          },
+          "attachments__items__byte_size": {
+            "title": "Kích thước byte"
           }
         }
       },
@@ -25840,6 +25867,10 @@
           "fields__items__options": {
             "title": "Tuỳ chọn",
             "description": "Những gì một lựa chọn cung cấp"
+          },
+          "fields__items__from_link": {
+            "title": "Từ liên kết",
+            "description": "Trang của biểu mẫu có điền trường này từ tham số truy vấn cùng tên trong liên kết hay không"
           }
         }
       },
@@ -25916,6 +25947,10 @@
           "fields__items__options": {
             "title": "Tuỳ chọn",
             "description": "Những gì một lựa chọn cung cấp"
+          },
+          "fields__items__from_link": {
+            "title": "Từ liên kết",
+            "description": "Trang của biểu mẫu có điền trường này từ tham số truy vấn cùng tên trong liên kết hay không"
           }
         }
       },
@@ -26040,6 +26075,10 @@
           "fields__items__options": {
             "title": "Tuỳ chọn",
             "description": "Những gì một lựa chọn cung cấp"
+          },
+          "fields__items__from_link": {
+            "title": "Từ liên kết",
+            "description": "Trang của biểu mẫu có điền trường này từ tham số truy vấn cùng tên trong liên kết hay không"
           }
         }
       },

@@ -24322,6 +24322,22 @@
           "body": {
             "title": "Body",
             "description": "Plain text."
+          },
+          "attachments": {
+            "title": "Attachments",
+            "description": "Files of the run that go with every copy, at most 10 MB together."
+          },
+          "attachments__items__kind": {
+            "title": "Kind"
+          },
+          "attachments__items__file_id": {
+            "title": "File Id"
+          },
+          "attachments__items__content_type": {
+            "title": "Content Type"
+          },
+          "attachments__items__byte_size": {
+            "title": "Byte Size"
           }
         }
       },
