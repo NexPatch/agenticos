@@ -566,3 +566,97 @@ def test_desktop_home_persistence_is_operator_selected_and_matches_runtime(name:
     assert environment["SANDBOXD_PERSIST_BROWSER_PROFILES"] == "true"
     assert json.loads(allowlist_value())[DESKTOP_RUNTIME]["home_path"] == "/home/agent"
     assert "home_path" not in json.loads(allowlist_value())["browser"]
+
+
+# --- a deployment's own runtimes --------------------------------------------------
+
+_OWN = json.dumps(
+    {
+        "workbench": {
+            "description": "Python without a network",
+            "runtime": {
+                "name": "workbench",
+                "base_image": "python:3.12-slim",
+                "description": "Python without a network",
+                "packages": ["liteparse", "pandas"],
+            },
+            "network_mode": "apps-handoff",
+        },
+        "finance": {
+            "description": "The same, beside a file bridge",
+            "runtime": {
+                "name": "finance",
+                "base_image": "python:3.12-slim",
+                "packages": ["pandas"],
+            },
+            "network_mode": "finance-files",
+        },
+        "builtin": {"runtime": "python-datascience"},
+    }
+)
+_SAYS = json.dumps({"workbench": ["Commands stop after 300 s."], "finance": ["Belege only."]})
+
+
+def _own(monkeypatch: pytest.MonkeyPatch, allowlist: str = _OWN, briefings: str = _SAYS) -> None:
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "SANDBOXD_RUNTIMES", allowlist)
+    monkeypatch.setattr(settings, "SANDBOX_RUNTIME_BRIEFINGS", briefings)
+
+
+def test_a_deployment_allowlist_describes_what_actually_runs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The catalogue's workbench has a network; this deployment's has none, and
+    an alias the catalogue lacks is briefed rather than left silent."""
+    _own(monkeypatch)
+
+    workbench = runtime_briefing("workbench")
+    assert workbench is not None
+    assert "- Commands stop after 300 s." in workbench
+    assert "There is no network" in workbench
+    assert "pandas" in workbench and "matplotlib" not in workbench
+
+    finance = runtime_briefing("finance")
+    assert finance is not None and "- Belege only." in finance
+
+    # the allowlist's first entry is the service's default
+    assert runtime_briefing(None) == workbench
+    assert runtime_parses_documents("workbench") and not runtime_parses_documents("finance")
+
+
+def test_an_entry_naming_a_builtin_recipe_is_left_undescribed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _own(monkeypatch)
+    assert runtime_briefing("builtin") is None
+
+
+def test_briefings_without_an_allowlist_extend_the_catalogue(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = CATALOG[0].alias
+    _own(monkeypatch, allowlist="", briefings=json.dumps({first: ["Long work is an app's job."]}))
+
+    said = runtime_briefing(first)
+    assert said is not None and "- Long work is an app's job." in said
+    for sentence in CATALOG[0].briefing:
+        assert f"- {sentence}" in said
+
+
+@pytest.mark.parametrize(
+    ("allowlist", "briefings"),
+    [("{not json", ""), ("", "[1, 2]"), ("python=python:3.12-slim", "")],
+)
+def test_a_value_the_briefing_cannot_read_falls_back_to_the_catalogue(
+    monkeypatch: pytest.MonkeyPatch, allowlist: str, briefings: str
+) -> None:
+    _own(monkeypatch, allowlist=allowlist, briefings=briefings)
+    assert runtime_briefing(CATALOG[0].alias) == _catalogue_briefing()
+
+
+def _catalogue_briefing() -> str | None:
+    from app.services.sandbox_runtimes import deployment_runtimes
+
+    assert deployment_runtimes("", "") == CATALOG
+    return runtime_briefing(CATALOG[0].alias)

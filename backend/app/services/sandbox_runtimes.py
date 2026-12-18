@@ -39,11 +39,16 @@ organization from another, and how to change this file.
 """
 
 import json
+import logging
+from functools import cache
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, TypeAdapter, model_validator
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError, model_validator
 
 from app.core.catalog import load
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 MemLimit = Annotated[str, Field(pattern=r"^\d+[kmg]$")]
 """Docker's own syntax, and the only shape the service accepts."""
@@ -178,6 +183,115 @@ holds, and whether the attachment router may skip writing the extracted text
 beside the original."""
 
 
+_BRIEFINGS = TypeAdapter(dict[str, list[str]])
+
+
+def deployment_runtimes(allowlist: str, briefings: str) -> tuple[SandboxRuntimeDefinition, ...]:
+    """The runtimes a deployment's own allowlist describes, for the briefing.
+
+    A deployment that writes `SANDBOXD_RUNTIMES` itself - its own runtimes, an
+    isolated network for one of them - runs on that list, not on this
+    repository's catalogue, and a briefing read off the catalogue then tells the
+    model about a network it does not have, or nothing at all for an alias the
+    catalogue lacks. Handing the backend the same value the service gets lets
+    the briefing describe what actually runs.
+
+    The service refuses a key it does not know, so the sentences that cannot be
+    derived come separately, as `SANDBOX_RUNTIME_BRIEFINGS`: a JSON object of
+    alias to sentences. Given without an allowlist, they are added to the
+    catalogue's own entries.
+
+    Args:
+        allowlist: `SANDBOXD_RUNTIMES` as the service reads it, or empty. Only the
+            JSON object form is read; an entry naming a built-in recipe by name
+            describes no packages and is left to the catalogue.
+        briefings: `SANDBOX_RUNTIME_BRIEFINGS`, or empty.
+
+    Returns:
+        The described runtimes in the allowlist's order (its first entry is the
+        service's default), or the catalogue's when there is no usable
+        allowlist. A malformed value is logged and ignored: a run without the
+        right briefing is better than no run.
+    """
+    described, said = _read(allowlist, briefings)
+    if described:
+        return described
+    sentences = dict(said)
+    return tuple(
+        one.model_copy(update={"briefing": [*one.briefing, *sentences[one.alias]]})
+        if one.alias in sentences
+        else one
+        for one in CATALOG
+    )
+
+
+@cache
+def _read(
+    allowlist: str, briefings: str
+) -> tuple[tuple[SandboxRuntimeDefinition, ...], tuple[tuple[str, list[str]], ...]]:
+    """Both values parsed once per value: the allowlist's described runtimes and
+    the sentences per alias. The catalogue fallback is not cached here, so it
+    always reads `CATALOG` as it stands."""
+    sentences: dict[str, list[str]] = {}
+    if briefings.strip():
+        try:
+            sentences = _BRIEFINGS.validate_json(briefings)
+        except ValidationError:
+            logger.warning(
+                "SANDBOX_RUNTIME_BRIEFINGS is not an object of alias to sentences; ignored"
+            )
+    described: list[SandboxRuntimeDefinition] = []
+    if allowlist.strip().startswith("{"):
+        try:
+            entries = json.loads(allowlist)
+        except json.JSONDecodeError:
+            logger.warning("SANDBOXD_RUNTIMES is not valid JSON; the briefing reads the catalogue")
+            entries = {}
+        for alias, entry in entries.items() if isinstance(entries, dict) else ():
+            runtime = _described(str(alias), entry, sentences.get(str(alias), []))
+            if runtime is not None:
+                described.append(runtime)
+    return tuple(described), tuple(sentences.items())
+
+
+def _described(alias: str, entry: Any, briefing: list[str]) -> SandboxRuntimeDefinition | None:
+    """One allowlist entry as a definition, or `None` where it describes too little."""
+    if not isinstance(entry, dict):
+        return None
+    nested = entry.get("runtime")
+    if not (isinstance(nested, dict) or isinstance(entry.get("image"), str)):
+        return None
+    network = entry.get("network_mode")
+    fields: dict[str, Any] = {
+        "alias": alias,
+        # The service's descriptions may run longer than the picker's.
+        "description": str(entry.get("description") or alias)[:200],
+        "briefing": briefing,
+        "needs_network": network == "bridge",
+        "isolated_network": network if network not in (None, "none", "bridge") else None,
+    }
+    if isinstance(nested, dict):
+        fields |= {
+            "base_image": nested.get("base_image"),
+            "packages": nested.get("packages") or [],
+            "setup_commands": nested.get("setup_commands") or [],
+            "env_vars": nested.get("env_vars") or {},
+        }
+    else:
+        fields["image"] = entry["image"]
+    try:
+        return SandboxRuntimeDefinition.model_validate(fields)
+    except ValidationError:
+        logger.warning(
+            "SANDBOXD_RUNTIMES entry %r cannot be described; the briefing skips it", alias
+        )
+        return None
+
+
+def _runtimes() -> tuple[SandboxRuntimeDefinition, ...]:
+    return deployment_runtimes(settings.SANDBOXD_RUNTIMES, settings.SANDBOX_RUNTIME_BRIEFINGS)
+
+
 def runtime_parses_documents(alias: str | None) -> bool:
     """Whether this runtime can read a document *itself*, known rather than assumed.
 
@@ -196,7 +310,7 @@ def runtime_parses_documents(alias: str | None) -> bool:
     """
     if alias is None:
         return False
-    found = next((one for one in CATALOG if one.alias == alias), None)
+    found = next((one for one in _runtimes() if one.alias == alias), None)
     return found is not None and DOCUMENT_PARSER in found.packages
 
 
@@ -231,10 +345,11 @@ def runtime_briefing(alias: str | None) -> str | None:
         The paragraph, or `None` for an alias this deployment does not ship -
         where saying nothing is the only honest answer.
     """
+    runtimes = _runtimes()
     if alias is None:
-        runtime = CATALOG[0]
+        runtime = runtimes[0]
     else:
-        found = next((one for one in CATALOG if one.alias == alias), None)
+        found = next((one for one in runtimes if one.alias == alias), None)
         if found is None:
             return None
         runtime = found
