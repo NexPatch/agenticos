@@ -365,6 +365,14 @@ reads the package list off the definition, so a package added to the file reache
 the prompt in the same edit that reaches the image. Only what cannot be derived is
 prose, in the entry's `briefing` list.
 
+A deployment that writes `SANDBOXD_RUNTIMES` itself - its own runtimes, an
+isolated network for one of them - can give the backend the same value: the
+briefing is then composed from that list instead (its packages, its network, its
+first entry as the default), so a model is not told about a network or a package
+it does not have. The service refuses keys it does not know, so the sentences come
+separately as `SANDBOX_RUNTIME_BRIEFINGS`, a JSON object of alias to sentences;
+given without an allowlist, they are added to the catalogue's own entries.
+
 Two consequences worth knowing:
 
 - It is appended **per run**, the way a channel binding's prompt is, because which

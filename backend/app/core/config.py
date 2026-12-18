@@ -1154,6 +1154,15 @@ class Settings(BaseSettings):
     # nothing else.
     SANDBOXD_TOKEN: str = ""
 
+    # What a run tells its model about its runtime (`runtime_briefing`) comes
+    # from the deployment's own allowlist when the backend is given the same
+    # `SANDBOXD_RUNTIMES` value as the service, and from the catalogue file
+    # otherwise. The sentences that cannot be derived from an entry come as
+    # `SANDBOX_RUNTIME_BRIEFINGS`, a JSON object of alias to sentences: the
+    # service refuses a key it does not know, so they cannot ride in the entry.
+    SANDBOXD_RUNTIMES: str = ""
+    SANDBOX_RUNTIME_BRIEFINGS: str = ""
+
     # How much of an agent's `state` workspace the platform will store, per
     # workspace. It lives in a JSONB column, so this is a real ceiling on a real
     # row rather than a policy: past it, writes are refused with a message the
