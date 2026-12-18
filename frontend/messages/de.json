@@ -9092,7 +9092,7 @@
         "platform": "Mitgeliefert · Plattform",
         "gallery": "Mitgeliefert · {industry}",
         "uncategorized": "Ohne Kategorie",
-        "managed": "Plattform"
+        "managed": "Plattform · verwaltet"
       },
       "showAll": "{count, plural, =1 {1 anzeigen} other {Alle # anzeigen}}",
       "showFewer": "Weniger anzeigen",

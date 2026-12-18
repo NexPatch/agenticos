@@ -74,7 +74,7 @@ describe("SkillSections", () => {
       "Support desk",
       "Drafted only",
       "Not used by an agent you can see",
-      "Platform",
+      "Platform · managed",
       "Organization",
       "Private",
       "Built-in · Platform",

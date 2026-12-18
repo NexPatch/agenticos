@@ -9922,7 +9922,7 @@
         "platform": "Built-in · Platform",
         "gallery": "Built-in · {industry}",
         "uncategorized": "Uncategorized",
-        "managed": "Platform"
+        "managed": "Platform · managed"
       },
       "showAll": "{count, plural, =1 {Show 1} other {Show all #}}",
       "showFewer": "Show fewer",

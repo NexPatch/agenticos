@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/states";
 import { SkillEditorFrame } from "./skill-editor-frame";
 import { EditorLoading } from "@/components/files/editor-loading";
 import { DeleteSkillDialog } from "./delete-skill-dialog";
+import { ManagedSkillNotice } from "./managed-skill-notice";
 import { eachAgentOnce } from "./skill-lines";
 import { useSkill } from "@/hooks";
 import { useSkillAgents, useSkillVersions } from "@/hooks/use-skill-versions";
@@ -57,6 +58,11 @@ export function SkillDetailDialog({
           placeholder
         ) : (
           <Suspense fallback={placeholder}>
+            {skill.managed_by && (
+              <div className="px-4 pt-4">
+                <ManagedSkillNotice skill={skill} />
+              </div>
+            )}
             <EditSkillDialogBody
               skill={skill}
               fork={null}

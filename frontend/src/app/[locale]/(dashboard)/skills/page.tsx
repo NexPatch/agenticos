@@ -94,7 +94,9 @@ export default function SkillsPage() {
   // In the address, so a group's skills are a link somebody can send.
   const [groupId, setGroupId] = useUrlState("group");
   const [arrangeParam, setArrangeParam] = useUrlState("arrange");
-  const arrange = parseArrangement(arrangeParam);
+  // By origin unless the reader chose otherwise: the platform skills, managed
+  // elsewhere and read-only here, are the first thing to tell apart.
+  const arrange = parseArrangement(arrangeParam ?? "origin");
   const arranged = arrange !== "none";
   const flat = useSkills({
     search,
@@ -213,7 +215,7 @@ export default function SkillsPage() {
                 fullLabel
                 value={arrange}
                 onChange={(next) => {
-                  setArrangeParam(next === "none" ? null : next);
+                  setArrangeParam(next === "origin" ? null : next);
                   setPage(0);
                 }}
               />

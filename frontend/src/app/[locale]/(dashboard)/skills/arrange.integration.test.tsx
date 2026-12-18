@@ -122,13 +122,13 @@ beforeEach(async () => {
 });
 
 describe("arranging the skills page", () => {
-  it("opens the plain paged grid by default without loading sections", async () => {
+  it("opens arranged by origin by default, so managed skills stand apart", async () => {
     window.history.replaceState({}, "", "/skills");
     render(<SkillsPage />, { wrapper });
-    expect(await screen.findByText("lonely")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "No sections" })).toBeVisible();
-    expect(requested("/skills/sections")).toEqual([]);
-    expect(requested("/skills?")).toContain("/skills?sort=name&skip=0&limit=50");
+    expect(await screen.findByText("Organization")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "By origin" })).toBeVisible();
+    expect(requested("/skills/sections")).toContain("/skills/sections?arrange=origin&sort=name");
+    expect(requested("/skills?")).toEqual([]);
   });
 
   it("arranges by agent when explicitly chosen, a shared skill under each of its agents", async () => {
@@ -151,7 +151,7 @@ describe("arranging the skills page", () => {
     expect(await screen.findByText("lonely")).toBeInTheDocument();
     expect(screen.queryByText("Support desk")).not.toBeInTheDocument();
     expect(requested("/skills?")).toContain("/skills?sort=name&skip=0&limit=50");
-    expect(window.location.search).toBe("");
+    expect(window.location.search).toBe("?arrange=none");
 
     await arrangeBy("No sections", "By agent");
     expect(await screen.findByText("Support desk")).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe("arranging the skills page", () => {
 
     expect(await screen.findByText("Built-in · Finance and insurance")).toBeInTheDocument();
     expect(screen.getByText("Organization")).toBeInTheDocument();
-    expect(window.location.search).toBe("?arrange=origin");
+    expect(window.location.search).toBe("");
   });
 
   it("narrows the arranged sections with the search, on the server", async () => {
