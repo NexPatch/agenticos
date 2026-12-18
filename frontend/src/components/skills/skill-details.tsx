@@ -9,6 +9,7 @@ import { DeleteSkillDialog } from "@/components/skills/delete-skill-dialog";
 import { EditSkillDialog } from "@/components/skills/edit-skill-dialog";
 import { NewForkDialog } from "@/components/skills/new-fork-dialog";
 import { ReturnForkDialog } from "@/components/skills/return-fork-dialog";
+import { ManagedSkillNotice } from "@/components/skills/managed-skill-notice";
 import { SkillAgents } from "@/components/skills/skill-agents";
 import { SkillContent } from "@/components/skills/skill-content";
 import { SkillHistory } from "@/components/skills/skill-history";
@@ -134,6 +135,7 @@ export function SkillDetails({ id }: { id: string }) {
         }
         onDelete={skill.can_edit ? () => setDeleting(true) : null}
       />
+      <ManagedSkillNotice skill={skill} />
       {decides && <CheckRunning skillId={id} forkId={fork?.id ?? null} onEdit={editChecked} />}
       <Tabs
         value={tab}

@@ -42,6 +42,20 @@ describe("SkillCard", () => {
     expect(screen.getByText(SKILL.description)).toBeInTheDocument();
   });
 
+  it("marks a managed skill with its source and a lock instead of the built-in badge", () => {
+    render(
+      <SkillCard
+        skill={{ ...SKILL, built_in: true, managed_by: "NexPatch/skills@v0.10.0", managed: true }}
+      />,
+    );
+    const badge = screen.getByText("NexPatch/skills@v0.10.0");
+    expect(badge).toHaveAttribute(
+      "title",
+      "Managed in NexPatch/skills@v0.10.0. Nobody can change it here.",
+    );
+    expect(screen.queryByText("built-in")).not.toBeInTheDocument();
+  });
+
   it("stays quiet about a skill that is doing its job", () => {
     // Badging the ordinary case on every card would bury the exception.
     renderCard();

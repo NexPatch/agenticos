@@ -119,6 +119,19 @@ class AuthorizationError(AppException):
     status_code = 403
 
 
+class SkillManagedError(AuthorizationError):
+    """The skill is managed in an outside source and cannot be changed here (403).
+
+    Raised for anyone but a managed writer (`MANAGED_SKILLS_WRITERS`), an owner
+    included: the change belongs in the source the skill is installed from, and
+    `details` carries where that is and where to ask for the change.
+    """
+
+    message = "This skill is managed elsewhere and cannot be changed here"
+    code = "SKILL_MANAGED"
+    status_code = 403
+
+
 class AccessRequestableError(AuthorizationError):
     """The caller may not open this page, but belongs to its organization and may ask (403).
 

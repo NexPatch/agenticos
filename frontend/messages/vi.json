@@ -9889,7 +9889,8 @@
         "private": "Riêng tư",
         "platform": "Tích hợp sẵn · Nền tảng",
         "gallery": "Tích hợp sẵn · {industry}",
-        "uncategorized": "Chưa phân loại"
+        "uncategorized": "Chưa phân loại",
+        "managed": "Nền tảng"
       },
       "showAll": "{count, plural, =1 {Hiện 1} other {Hiện tất cả #}}",
       "showFewer": "Thu gọn"
@@ -11454,7 +11455,13 @@
         }
       },
       "skillDetails": "Chi tiết skill",
-      "openFullView": "Mở toàn màn hình"
+      "openFullView": "Mở toàn màn hình",
+      "managed": {
+        "title": "Được quản lý trong {source}",
+        "description": "Skill này đến từ nguồn của nó và ở đây chỉ đọc với mọi người. Thay đổi ở đó sẽ đến tổ chức này trong lần cài đặt tiếp theo.",
+        "source": "Xem nguồn",
+        "propose": "Đề xuất thay đổi"
+      }
     },
     "check": {
       "title": "Kiểm tra thay đổi này trên mọi agent dùng nó",
@@ -11554,7 +11561,8 @@
       "download": "Tải tệp xuống",
       "binaryHelp": "Tệp nhị phân được giữ nguyên từng byte. Tải tệp này xuống hoặc tải lên tệp thay thế."
     },
-    "savingReachesEveryAgent": "Tiết kiệm đến từng đặc vụ gắn liền với kỹ năng này trong lần chạy tiếp theo. không có bản nháp và không có bước xuất bản."
+    "savingReachesEveryAgent": "Tiết kiệm đến từng đặc vụ gắn liền với kỹ năng này trong lần chạy tiếp theo. không có bản nháp và không có bước xuất bản.",
+    "managedHint": "Được quản lý trong {source}. Không ai có thể thay đổi ở đây."
   },
   "states": {
     "loading": "Đang tải"

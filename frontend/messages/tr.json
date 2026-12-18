@@ -978,6 +978,12 @@
         "instructions": "Talimatlar",
         "files": "Dosyalar",
         "noFiles": "Dosya yok."
+      },
+      "managed": {
+        "title": "{source} içinde yönetiliyor",
+        "description": "Bu skill kaynağından gelir ve burada herkes için salt okunurdur. Orada yapılan bir değişiklik bu kuruluşa bir sonraki kurulumla ulaşır.",
+        "source": "Kaynağı görüntüle",
+        "propose": "Değişiklik öner"
       }
     },
     "reviewUpdates": {
@@ -1023,7 +1029,8 @@
       "text": "Metin",
       "download": "Dosyayı indir",
       "binaryHelp": "İkili dosyalar aynen korunur. Dosyayı indirin veya yükleyerek değiştirin."
-    }
+    },
+    "managedHint": "{source} içinde yönetiliyor. Burada kimse değiştiremez."
   },
   "workflows": {
     "pickerWebhookCredentials": "Webhook kimlik bilgileri",
@@ -4989,7 +4996,8 @@
         "private": "Özel",
         "platform": "Yerleşik · Platform",
         "gallery": "Yerleşik · {industry}",
-        "uncategorized": "Kategorisiz"
+        "uncategorized": "Kategorisiz",
+        "managed": "Platform"
       },
       "showAll": "{count, plural, =1 {1 göster} other {Tümünü göster (#)}}",
       "showFewer": "Daha az göster",

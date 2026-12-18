@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import Link from "next/link";
-import { ExternalLink, GitBranch, GitMerge, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { ExternalLink, GitBranch, GitMerge, Lock, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -97,6 +97,12 @@ export function SkillPageHeader({
       }
       badges={
         <>
+          {skill.managed_by && (
+            <Badge variant="outline" data-testid="managed-skill-badge">
+              <Lock className="size-3" aria-hidden />
+              {skill.managed_by}
+            </Badge>
+          )}
           <Badge variant="outline">{t("mainVersion", { number: skill.version })}</Badge>
           {skill.forks ? (
             <Badge variant="outline">{t("forkCount", { count: skill.forks })}</Badge>

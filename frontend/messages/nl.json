@@ -9805,7 +9805,8 @@
         "private": "Privé",
         "platform": "Ingebouwd · Platform",
         "gallery": "Ingebouwd · {industry}",
-        "uncategorized": "Zonder categorie"
+        "uncategorized": "Zonder categorie",
+        "managed": "Platform"
       },
       "showAll": "{count, plural, =1 {1 tonen} other {Alle # tonen}}",
       "showFewer": "Minder tonen",
@@ -11377,7 +11378,13 @@
         }
       },
       "skillDetails": "Details van de skill",
-      "openFullView": "Volledige weergave openen"
+      "openFullView": "Volledige weergave openen",
+      "managed": {
+        "title": "Beheerd in {source}",
+        "description": "Deze skill komt uit zijn bron en is hier voor iedereen alleen-lezen. Een wijziging daar bereikt deze organisatie bij de volgende installatie.",
+        "source": "Bron bekijken",
+        "propose": "Wijziging voorstellen"
+      }
     },
     "check": {
       "title": "Deze wijziging controleren op elke agent die hem gebruikt",
@@ -11477,7 +11484,8 @@
       "download": "Bestand downloaden",
       "binaryHelp": "Binaire bestanden blijven ongewijzigd. Download dit bestand of vervang het door een upload."
     },
-    "savingReachesEveryAgent": "Na het opslaan gebruikt iedere agent aan wie deze skill is gekoppeld de wijziging bij de volgende run. Er is geen conceptversie of aparte publicatiestap."
+    "savingReachesEveryAgent": "Na het opslaan gebruikt iedere agent aan wie deze skill is gekoppeld de wijziging bij de volgende run. Er is geen conceptversie of aparte publicatiestap.",
+    "managedHint": "Beheerd in {source}. Niemand kan het hier wijzigen."
   },
   "states": {
     "loading": "Laden"

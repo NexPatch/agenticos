@@ -5,7 +5,14 @@ from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import (
+    ConfigDict,
+    Field,
+    JsonValue,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 from app.agents.capabilities import all_capabilities
 from app.core.skill_files import (
@@ -155,6 +162,26 @@ class SkillRead(BaseSchema):
         default=False, description="Whether this caller may edit, restore, fork or delete it"
     )
     forks: int = Field(default=0, description="How many forks it has that are not archived")
+    managed_by: str | None = Field(
+        default=None,
+        description=(
+            "Where the skill is managed when that is not here, such as `NexPatch/skills@v0.10.0` "
+            "- set, nobody but a managed writer may change, share or delete it"
+        ),
+    )
+    managed_source_url: str | None = Field(
+        default=None, description="Where to read the managed skill's source"
+    )
+    managed_issue_url: str | None = Field(
+        default=None, description="Where to propose a change to the managed skill"
+    )
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def managed(self) -> bool:
+        """Whether the skill is managed in an outside source, and so read-only here."""
+        return self.managed_by is not None
+
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -218,6 +245,25 @@ class SkillSummary(BaseSchema):
         default_factory=list,
         description="The groups this is shared with, by name - the departments it belongs to.",
     )
+    managed_by: str | None = Field(
+        default=None,
+        description=(
+            "Where the skill is managed when that is not here, such as `NexPatch/skills@v0.10.0` "
+            "- set, nobody but a managed writer may change, share or delete it"
+        ),
+    )
+    managed_source_url: str | None = Field(
+        default=None, description="Where to read the managed skill's source"
+    )
+    managed_issue_url: str | None = Field(
+        default=None, description="Where to propose a change to the managed skill"
+    )
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def managed(self) -> bool:
+        """Whether the skill is managed in an outside source, and so read-only here."""
+        return self.managed_by is not None
 
 
 class SkillList(BaseSchema):
@@ -246,6 +292,7 @@ SkillSectionKind = Literal[
     "agent",
     "drafted",
     "unused",
+    "managed",
     "org",
     "private",
     "platform",
@@ -261,7 +308,7 @@ class SkillSection(BaseSchema):
     key: str = Field(
         description=(
             "Names the section to `GET /skills?section=`, which pages through all of it: "
-            "`agent:<id>`, `drafted`, `unused`, `origin:org`, `origin:private`, "
+            "`agent:<id>`, `drafted`, `unused`, `origin:managed`, `origin:org`, `origin:private`, "
             "`origin:platform`, `origin:gallery:<industry>`, `category:<name>` or `category:`"
         )
     )
@@ -335,6 +382,21 @@ class SkillCreate(AudienceChoice):
         max_length=64,
         description="A grouping label for the listing, e.g. `marketing` or `devops`",
     )
+    managed_by: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description=(
+            "Marks the skill as managed in an outside source, such as `NexPatch/skills@v0.10.0`. "
+            "Only a managed writer (`MANAGED_SKILLS_WRITERS`) may set it"
+        ),
+    )
+    managed_source_url: str | None = Field(
+        default=None, max_length=500, description="Where to read the managed skill's source"
+    )
+    managed_issue_url: str | None = Field(
+        default=None, max_length=1000, description="Where to propose a change to the managed skill"
+    )
 
 
 class SkillUpdate(BaseSchema):
@@ -348,6 +410,21 @@ class SkillUpdate(BaseSchema):
     description: str | None = Field(default=None, max_length=500)
     content: SkillMarkdown | None = None
     category: str | None = Field(default=None, min_length=1, max_length=64)
+    managed_by: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description=(
+            "Marks the skill as managed in an outside source, such as `NexPatch/skills@v0.10.0`. "
+            "Only a managed writer (`MANAGED_SKILLS_WRITERS`) may set it"
+        ),
+    )
+    managed_source_url: str | None = Field(
+        default=None, max_length=500, description="Where to read the managed skill's source"
+    )
+    managed_issue_url: str | None = Field(
+        default=None, max_length=1000, description="Where to propose a change to the managed skill"
+    )
 
 
 class GallerySkillRead(BaseSchema):

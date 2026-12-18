@@ -9455,7 +9455,8 @@
         "private": "Privé",
         "platform": "Intégré · Plateforme",
         "gallery": "Intégré · {industry}",
-        "uncategorized": "Sans catégorie"
+        "uncategorized": "Sans catégorie",
+        "managed": "Plateforme"
       },
       "showAll": "{count, plural, =1 {Afficher 1} other {Tout afficher (#)}}",
       "showFewer": "Afficher moins",
@@ -10912,7 +10913,13 @@
         }
       },
       "skillDetails": "Détails de la skill",
-      "openFullView": "Ouvrir la vue complète"
+      "openFullView": "Ouvrir la vue complète",
+      "managed": {
+        "title": "Gérée dans {source}",
+        "description": "Cette skill vient de sa source et est en lecture seule ici, pour tout le monde. Une modification faite là-bas atteint cette organisation à la prochaine installation.",
+        "source": "Voir la source",
+        "propose": "Proposer une modification"
+      }
     },
     "check": {
       "title": "Vérifier ce changement sur chaque agent qui l’utilise",
@@ -11011,7 +11018,8 @@
       "text": "Texte",
       "download": "Télécharger le fichier",
       "binaryHelp": "Les fichiers binaires restent intacts. Téléchargez ce fichier ou remplacez-le par un téléversement."
-    }
+    },
+    "managedHint": "Gérée dans {source}. Personne ne peut la modifier ici."
   },
   "states": {
     "loading": "Chargement"

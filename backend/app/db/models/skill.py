@@ -83,6 +83,15 @@ class Skill(Base, TimestampMixin):
     # as it stands: equal means nobody has edited the copy, so a newer bundled
     # version may replace it; different means somebody did, and it is left alone.
     library_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Where the skill is managed when that is not here - an outside source such as
+    # a repository the deployment installs it from ("NexPatch/skills@v0.10.0").
+    # Set, the skill is read-only to everyone but the deployment's managed writers
+    # (`MANAGED_SKILLS_WRITERS`): a change belongs in the source, and an edit made
+    # here would be overwritten by the next install from it. The two links are
+    # where to read the source and where to ask for a change.
+    managed_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    managed_source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    managed_issue_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
     resources: Mapped[list[SkillResource]] = relationship(
         "SkillResource",

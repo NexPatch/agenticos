@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { RESOURCE_CARD_TRIGGER } from "@/components/ui/resource-card";
-import { Tag } from "lucide-react";
+import { Lock, Tag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge, BlankPeek, ResourceCard, DocPeek, TextPeek } from "@/components/ui";
 import { AddToAgent } from "@/components/agents/add-to-agent";
@@ -37,7 +37,14 @@ export function SkillCard({ skill, onOpen }: SkillCardProps) {
           >
             {skill.name}
           </span>
-          {skill.built_in && <Badge variant="secondary">built-in</Badge>}
+          {skill.managed_by ? (
+            <Badge variant="outline" title={t("managedHint", { source: skill.managed_by })}>
+              <Lock className="size-3" aria-hidden />
+              {skill.managed_by}
+            </Badge>
+          ) : (
+            skill.built_in && <Badge variant="secondary">built-in</Badge>
+          )}
           {skill.architect && (
             <Badge variant="outline" title={t("architectHint")}>
               {t("architect")}

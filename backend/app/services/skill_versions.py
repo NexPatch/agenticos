@@ -62,7 +62,13 @@ from app.schemas.skill_version import (
     VersionResourceRead,
     VersionResourceSummary,
 )
-from app.services.access import AGENT, SKILL, accessible_ids, resolve_access
+from app.services.access import (
+    AGENT,
+    SKILL,
+    accessible_ids,
+    ensure_skill_writable,
+    resolve_access,
+)
 from app.services.resource_usage import in_use_by
 
 ARCHIVE_AFTER = timedelta(days=30)
@@ -257,9 +263,13 @@ class SkillVersionService:
         """The skill, or 404 - for a missing one and one the caller may not `perm` alike."""
         read = skill_repo.get if include_resources else skill_repo.get_metadata
         skill = await read(self.db, skill_id, organization_id=ctx.organization_id)
-        if skill is None or not await resolve_access(
-            self.db, ctx, skill, perm, resource_type=SKILL
+        if skill is None:
+            raise NotFoundError(message="Skill not found", details={"skill_id": skill_id})
+        if perm is Perm.SKILLS_EDIT and await resolve_access(
+            self.db, ctx, skill, Perm.SKILLS_VIEW, resource_type=SKILL
         ):
+            await ensure_skill_writable(self.db, ctx, skill)
+        if not await resolve_access(self.db, ctx, skill, perm, resource_type=SKILL):
             raise NotFoundError(message="Skill not found", details={"skill_id": skill_id})
         return skill
 

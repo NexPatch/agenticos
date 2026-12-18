@@ -17,6 +17,8 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
+from app.core.exceptions import SkillManagedError
 from app.core.permissions import AuthContext, OrgRoleName, Perm, Scope
 from app.db.models.resource_grant import GRANT_ORDER, GrantLevel, Visibility
 from app.db.models.skill import Skill
@@ -159,6 +161,45 @@ def platform_skill_write_allowed(ctx: AuthContext, name: str) -> bool:
     return not protected or ctx.scope_for(Perm.AGENTS_EDIT) is Scope.ALL
 
 
+async def managed_skill_writer(db: AsyncSession, ctx: AuthContext) -> bool:
+    """Whether the caller may write managed skills: its account is in `MANAGED_SKILLS_WRITERS`.
+
+    Only a person's account can be one - an agent principal or an anonymous
+    visitor never is - and an API key acts as the member who issued it.
+    """
+    writers = settings.managed_skills_writers
+    if not writers or ctx.user_id is None:
+        return False
+    user = await user_repo.get_by_id(db, ctx.user_id)
+    return user is not None and user.email.casefold() in writers
+
+
+def skill_managed_error(skill: Skill) -> SkillManagedError:
+    """The refusal for a change to a managed skill, naming where to make it instead."""
+    message = f"This skill is managed in {skill.managed_by} and cannot be changed here."
+    if skill.managed_issue_url:
+        message += f" Propose a change: {skill.managed_issue_url}"
+    return SkillManagedError(
+        message=message,
+        details={
+            "skill_id": str(skill.id),
+            "managed_by": skill.managed_by,
+            "managed_source_url": skill.managed_source_url,
+            "managed_issue_url": skill.managed_issue_url,
+        },
+    )
+
+
+async def ensure_skill_writable(db: AsyncSession, ctx: AuthContext, skill: Skill) -> None:
+    """Refuse a change to a managed skill by anyone but a managed writer.
+
+    Raises:
+        SkillManagedError: If `skill` is managed and the caller is no managed writer.
+    """
+    if skill.managed_by is not None and not await managed_skill_writer(db, ctx):
+        raise skill_managed_error(skill)
+
+
 def _agent_allows(
     ctx: AuthContext, resource: OwnedResource, perm: Perm, resource_type: ResourceType
 ) -> bool:
@@ -207,6 +248,15 @@ async def resolve_access(
     question whose answer depends on what rows happen to exist rather than on
     the invariant, so it is never asked.
     """
+    if (
+        resource_type is SKILL
+        and perm is Perm.SKILLS_EDIT
+        and isinstance(resource, Skill)
+        and resource.managed_by is not None
+        and not await managed_skill_writer(db, ctx)
+    ):
+        return False
+
     subject = ctx.user_id
     if subject is None:
         return _agent_allows(ctx, resource, perm, resource_type)
@@ -301,6 +351,13 @@ async def accessible_ids(
     """
     subject = ctx.user_id
     resources = list(resources)
+    if (
+        resource_type is SKILL
+        and perm is Perm.SKILLS_EDIT
+        and any(isinstance(r, Skill) and r.managed_by is not None for r in resources)
+        and not await managed_skill_writer(db, ctx)
+    ):
+        resources = [r for r in resources if not (isinstance(r, Skill) and r.managed_by)]
     if subject is None:
         return {
             resource.id

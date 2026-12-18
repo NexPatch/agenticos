@@ -9805,7 +9805,8 @@
         "private": "Privadas",
         "platform": "Integradas · Plataforma",
         "gallery": "Integradas · {industry}",
-        "uncategorized": "Sem categoria"
+        "uncategorized": "Sem categoria",
+        "managed": "Plataforma"
       },
       "showAll": "{count, plural, =1 {Mostrar 1} other {Mostrar todas (#)}}",
       "showFewer": "Mostrar menos",
@@ -11377,7 +11378,13 @@
         }
       },
       "skillDetails": "Detalhes da skill",
-      "openFullView": "Abrir visão completa"
+      "openFullView": "Abrir visão completa",
+      "managed": {
+        "title": "Gerida em {source}",
+        "description": "Esta skill vem da sua origem e aqui é só de leitura, para todos. Uma alteração feita lá chega a esta organização na próxima instalação.",
+        "source": "Ver a origem",
+        "propose": "Propor uma alteração"
+      }
     },
     "check": {
       "title": "Verificar esta alteração em todos os agentes que a usam",
@@ -11477,7 +11484,8 @@
       "download": "Descarregar ficheiro",
       "binaryHelp": "Os ficheiros binários são preservados. Descarregue este ficheiro ou substitua-o por um envio."
     },
-    "savingReachesEveryAgent": "Após salvar, todos os agentes vinculados a esta skill usarão a mudança no próximo run. Não há rascunho nem etapa de publicação."
+    "savingReachesEveryAgent": "Após salvar, todos os agentes vinculados a esta skill usarão a mudança no próximo run. Não há rascunho nem etapa de publicação.",
+    "managedHint": "Gerida em {source}. Ninguém a pode alterar aqui."
   },
   "states": {
     "loading": "Carregando"

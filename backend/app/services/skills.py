@@ -85,6 +85,8 @@ from app.services.access import (
     AGENT,
     SKILL,
     accessible_ids,
+    ensure_skill_writable,
+    managed_skill_writer,
     platform_skill_write_allowed,
     resolve_access,
     visible_resource_ids,
@@ -131,6 +133,10 @@ def improver_skill_chars(skills: Sequence[Skill], used: Mapping[UUID, set[UUID]]
     return sum(min(len(skill.content), SKILL_BODY_CHARS) for skill in skills if skill.id in used)
 
 
+_MANAGED_FIELDS = frozenset({"managed_by", "managed_source_url", "managed_issue_url"})
+"""The fields that mark a skill as managed elsewhere - only a managed writer sets them."""
+
+
 def _summary(
     skill: Skill, bundled_names: frozenset[str], architect_names: frozenset[str]
 ) -> SkillSummary:
@@ -153,6 +159,9 @@ def _summary(
         gallery_industry=skill_library.gallery_industries().get(skill.name),
         architect=skill.name in architect_names,
         excerpt=excerpt(skill.content),
+        managed_by=skill.managed_by,
+        managed_source_url=skill.managed_source_url,
+        managed_issue_url=skill.managed_issue_url,
     )
 
 
@@ -232,6 +241,8 @@ class LibraryRefresh(StrEnum):
     """Copied before fingerprints were kept and different now; left alone."""
     WAITING = "waiting"
     """An update agents follow: it waits as a proposal until it is checked on them."""
+    MANAGED = "managed"
+    """The organization's skill by that name is managed elsewhere; left alone."""
 
 
 def _fingerprint_of(skill: Skill) -> str:
@@ -251,6 +262,8 @@ def _refresh_plan(
 ) -> LibraryRefresh:
     if existing is None:
         return LibraryRefresh.INSTALL
+    if existing.managed_by is not None:
+        return LibraryRefresh.MANAGED
     here = _fingerprint_of(existing)
     if here == bundled.fingerprint:
         return LibraryRefresh.CURRENT
@@ -274,6 +287,11 @@ class SkillService:
         skill = await skill_repo.get(self.db, skill_id, organization_id=ctx.organization_id)
         if skill is None:
             raise NotFoundError(message="Skill not found", details={"skill_id": str(skill_id)})
+        # A managed skill says why it cannot be changed, to whoever may read it.
+        if perm is Perm.SKILLS_EDIT and await resolve_access(
+            self.db, ctx, skill, Perm.SKILLS_VIEW, resource_type=SKILL
+        ):
+            await ensure_skill_writable(self.db, ctx, skill)
         if not await resolve_access(self.db, ctx, skill, perm, resource_type=SKILL):
             raise NotFoundError(message="Skill not found", details={"skill_id": str(skill_id)})
         return skill
@@ -878,6 +896,9 @@ class SkillService:
         user_ids: list[UUID] | None = None,
         source: SkillVersionSource | None = SkillVersionSource.CREATED,
         proposal_id: UUID | None = None,
+        managed_by: str | None = None,
+        managed_source_url: str | None = None,
+        managed_issue_url: str | None = None,
     ) -> Skill:
         """Create a skill and its main v1.
 
@@ -891,7 +912,14 @@ class SkillService:
             AlreadyExistsError: If the name is taken. Names are how the model
                 refers to a skill, so two with one name is an ambiguity the
                 agent cannot resolve.
+            AuthorizationError: If a caller who is no managed writer marks the
+                skill as managed.
         """
+        managed = (managed_by, managed_source_url, managed_issue_url)
+        if any(value is not None for value in managed) and not await managed_skill_writer(
+            self.db, ctx
+        ):
+            raise AuthorizationError(message="Only a managed writer may mark a skill as managed")
         refusal = skill_name_refusal(name)
         if refusal is not None:
             raise BadRequestError(message=refusal, details={"name": name})
@@ -919,6 +947,9 @@ class SkillService:
             visibility=visibility.value,
             library_fingerprint=library_fingerprint,
             manifest_metadata=manifest_metadata or {},
+            managed_by=managed_by,
+            managed_source_url=managed_source_url,
+            managed_issue_url=managed_issue_url,
         )
         await record_audit(
             self.db,
@@ -959,6 +990,8 @@ class SkillService:
         """
         skill = await self.get(ctx, skill_id, perm=Perm.SKILLS_EDIT)
         update_data = writable(data, over=Skill)
+        if _MANAGED_FIELDS & update_data.keys() and not await managed_skill_writer(self.db, ctx):
+            raise AuthorizationError(message="Only a managed writer may mark a skill as managed")
         text_changed = any(
             field in update_data and update_data[field] != getattr(skill, field)
             for field in ("description", "content")
@@ -1126,6 +1159,9 @@ class SkillService:
         replace_edited: bool,
         wait_for_check: bool,
     ) -> LibraryRefresh:
+        if existing is not None and existing.managed_by is not None:
+            # Installed from an outside source that owns it, not from this library.
+            return LibraryRefresh.MANAGED
         if existing is not None:
             # Trusted installers use owner authority; refresh must obey the same
             # resource boundary as edits, even when called outside the API.

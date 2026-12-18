@@ -185,6 +185,18 @@ export interface Skill {
    * that assumed the field would crash rather than degrade.
    */
   resources?: SkillResourceSummary[];
+  /**
+   * Where the skill is managed when that is not here, such as
+   * `NexPatch/skills@v0.10.0`. Set, nobody here may change, share or delete it:
+   * a change is proposed at `managed_issue_url`. Optional for older backends.
+   */
+  managed_by?: string | null;
+  /** Where to read the managed skill's source. */
+  managed_source_url?: string | null;
+  /** Where to propose a change to the managed skill. */
+  managed_issue_url?: string | null;
+  /** Whether the skill is managed elsewhere, and so read-only here. */
+  managed?: boolean;
 }
 
 export interface SkillSummary {
@@ -215,6 +227,18 @@ export interface SkillSummary {
   drafted_by?: AgentUsage[];
   /** The groups it is shared with, by name (#2072). Only the listings carry it. */
   shared_groups?: string[];
+  /**
+   * Where the skill is managed when that is not here, such as
+   * `NexPatch/skills@v0.10.0`. Set, nobody here may change, share or delete it:
+   * a change is proposed at `managed_issue_url`. Optional for older backends.
+   */
+  managed_by?: string | null;
+  /** Where to read the managed skill's source. */
+  managed_source_url?: string | null;
+  /** Where to propose a change to the managed skill. */
+  managed_issue_url?: string | null;
+  /** Whether the skill is managed elsewhere, and so read-only here. */
+  managed?: boolean;
 }
 
 export interface SkillList {
@@ -237,6 +261,7 @@ export type SkillSectionKind =
   | "agent"
   | "drafted"
   | "unused"
+  | "managed"
   | "org"
   | "private"
   | "platform"

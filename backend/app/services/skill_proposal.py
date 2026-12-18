@@ -108,7 +108,12 @@ class SkillProposalService:
         A pending proposal for the same skill is overwritten rather than joined
         by a second: three turns of one conversation refining a checklist should
         leave a reviewer one decision, not three versions of the same one.
+
+        A change to a managed skill is not recorded at all: nobody here could
+        accept it (`Skill.managed_by`). It is logged and audited with where the
+        change can be proposed instead.
         """
+        changes = await self._without_managed(ctx, changes, agent_id=agent_id)
         bases = await skill_version_repo.get_versions(
             self.db,
             {change.base_version_id for change in changes if change.base_version_id},
@@ -162,6 +167,41 @@ class SkillProposalService:
                 details={"skills": [proposal.name for proposal in recorded]},
             )
         return recorded
+
+    async def _without_managed(
+        self, ctx: AuthContext, changes: list[SkillChange], *, agent_id: UUID
+    ) -> list[SkillChange]:
+        """`changes` less those to managed skills, each refusal logged and audited."""
+        skills = await skill_repo.get_many(
+            self.db,
+            sorted({change.skill_id for change in changes if change.skill_id is not None}),
+            organization_id=ctx.organization_id,
+        )
+        kept: list[SkillChange] = []
+        for change in changes:
+            skill = skills.get(change.skill_id) if change.skill_id is not None else None
+            if skill is None or skill.managed_by is None:
+                kept.append(change)
+                continue
+            logger.info(
+                "skill_change_refused_managed",
+                extra={"skill_id": str(skill.id), "managed_by": skill.managed_by},
+            )
+            await record_audit(
+                self.db,
+                actor_user_id=ctx.subject_id,
+                organization_id=ctx.organization_id,
+                action="skill.change_refused_managed",
+                target_type="skill",
+                target_id=str(skill.id),
+                details={
+                    "agent_id": str(agent_id),
+                    "name": skill.name,
+                    "managed_by": skill.managed_by,
+                    "managed_issue_url": skill.managed_issue_url,
+                },
+            )
+        return kept
 
     async def list_proposals(
         self, ctx: AuthContext, *, status: str | None = None

@@ -9921,7 +9921,8 @@
         "private": "Private",
         "platform": "Built-in · Platform",
         "gallery": "Built-in · {industry}",
-        "uncategorized": "Uncategorized"
+        "uncategorized": "Uncategorized",
+        "managed": "Platform"
       },
       "showAll": "{count, plural, =1 {Show 1} other {Show all #}}",
       "showFewer": "Show fewer",
@@ -11493,7 +11494,13 @@
         }
       },
       "skillDetails": "Skill details",
-      "openFullView": "Open full view"
+      "openFullView": "Open full view",
+      "managed": {
+        "title": "Managed in {source}",
+        "description": "This skill comes from its source and is read-only here, for everyone. A change made there reaches this organization with the next installation.",
+        "source": "View the source",
+        "propose": "Propose a change"
+      }
     },
     "check": {
       "title": "Check this change on every agent that uses it",
@@ -11593,7 +11600,8 @@
       "download": "Download file",
       "binaryHelp": "Binary files are preserved exactly. Download this file or replace it with an upload."
     },
-    "savingReachesEveryAgent": "Saving reaches every agent bound to this skill on its next run. There is no draft and no publish step."
+    "savingReachesEveryAgent": "Saving reaches every agent bound to this skill on its next run. There is no draft and no publish step.",
+    "managedHint": "Managed in {source}. Nobody can change it here."
   },
   "states": {
     "loading": "Loading"

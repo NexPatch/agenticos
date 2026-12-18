@@ -5834,7 +5834,8 @@
         "private": "Prywatne",
         "platform": "Wbudowane · Platforma",
         "gallery": "Wbudowane · {industry}",
-        "uncategorized": "Bez kategorii"
+        "uncategorized": "Bez kategorii",
+        "managed": "Platforma"
       },
       "showAll": "{count, plural, one {Pokaż 1} few {Pokaż wszystkie #} many {Pokaż wszystkie #} other {Pokaż wszystkie #}}",
       "showFewer": "Pokaż mniej",
@@ -10301,7 +10302,13 @@
         }
       },
       "skillDetails": "Szczegóły skilla",
-      "openFullView": "Otwórz pełny widok"
+      "openFullView": "Otwórz pełny widok",
+      "managed": {
+        "title": "Zarządzane w {source}",
+        "description": "Ten skill pochodzi ze swojego źródła i jest tu tylko do odczytu dla wszystkich. Zmiana wprowadzona tam dotrze do tej organizacji przy następnej instalacji.",
+        "source": "Zobacz źródło",
+        "propose": "Zaproponuj zmianę"
+      }
     },
     "check": {
       "title": "Sprawdź tę zmianę na każdym agencie, który używa skilla",
@@ -10401,7 +10408,8 @@
       "download": "Pobierz plik",
       "binaryHelp": "Pliki binarne zachowujemy bez zmian. Pobierz plik lub zastąp go przesłanym plikiem."
     },
-    "savingReachesEveryAgent": "Zapis dosięga każdego związanego z tym skillem agenta przy jego następnym runie. Nie ma wersji roboczej ani kroku publikacji."
+    "savingReachesEveryAgent": "Zapis dosięga każdego związanego z tym skillem agenta przy jego następnym runie. Nie ma wersji roboczej ani kroku publikacji.",
+    "managedHint": "Zarządzane w {source}. Nikt nie może tego tu zmienić."
   },
   "settingsSaveBar": {
     "unsaved": "Niezapisane zmiany",

@@ -75,6 +75,7 @@ def _row(
     # Text, not a mock attribute: the listing reads the opening of the body.
     row.content = f"# {name}\n\nWhen to use it."
     row.resources = [MagicMock() for _ in range(files)]
+    row.managed_by = row.managed_source_url = row.managed_issue_url = None
     return row
 
 

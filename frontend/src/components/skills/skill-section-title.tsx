@@ -24,6 +24,7 @@ const KIND_ICONS: Record<SkillSectionKind, LucideIcon> = {
   agent: UserRound,
   drafted: PencilLine,
   unused: CircleDashed,
+  managed: Lock,
   org: Building2,
   private: Lock,
   platform: Package,

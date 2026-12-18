@@ -94,6 +94,7 @@ def _skill(name="refunds", resources=None, *, ctx=None, owner_user_id=None):
     skill.content = "# Refunds\n\nCheck the order first."
     skill.version = 1
     skill.resources = resources or []
+    skill.managed_by = skill.managed_source_url = skill.managed_issue_url = None
     return skill
 
 

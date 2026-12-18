@@ -9091,7 +9091,8 @@
         "private": "Privat",
         "platform": "Mitgeliefert · Plattform",
         "gallery": "Mitgeliefert · {industry}",
-        "uncategorized": "Ohne Kategorie"
+        "uncategorized": "Ohne Kategorie",
+        "managed": "Plattform"
       },
       "showAll": "{count, plural, =1 {1 anzeigen} other {Alle # anzeigen}}",
       "showFewer": "Weniger anzeigen",
@@ -11287,7 +11288,13 @@
         }
       },
       "skillDetails": "Skill-Details",
-      "openFullView": "Vollständige Ansicht öffnen"
+      "openFullView": "Vollständige Ansicht öffnen",
+      "managed": {
+        "title": "Verwaltet in {source}",
+        "description": "Dieser Skill stammt aus seiner Quelle und ist hier für alle schreibgeschützt. Eine Änderung dort erreicht diese Organisation mit der nächsten Installation.",
+        "source": "Quelle ansehen",
+        "propose": "Änderung vorschlagen"
+      }
     },
     "check": {
       "title": "Diese Änderung auf jedem Agent prüfen, der den Skill nutzt",
@@ -11387,7 +11394,8 @@
       "download": "Datei herunterladen",
       "binaryHelp": "Binärdateien bleiben unverändert. Lade die Datei herunter oder ersetze sie durch einen Upload."
     },
-    "savingReachesEveryAgent": "Das Speichern erreicht jeden an diesen Skill gebundenen Agent beim nächsten Run. Es gibt keinen Entwurf und keinen Veröffentlichungsschritt."
+    "savingReachesEveryAgent": "Das Speichern erreicht jeden an diesen Skill gebundenen Agent beim nächsten Run. Es gibt keinen Entwurf und keinen Veröffentlichungsschritt.",
+    "managedHint": "Verwaltet in {source}. Hier kann ihn niemand ändern."
   },
   "states": {
     "loading": "Wird geladen"

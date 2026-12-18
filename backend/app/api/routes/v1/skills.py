@@ -244,6 +244,9 @@ async def create_skill(data: SkillCreate, service: SkillSvc, ctx: Auth) -> Any:
         visibility=data.visibility,
         group_ids=data.group_ids,
         user_ids=data.user_ids,
+        managed_by=data.managed_by,
+        managed_source_url=data.managed_source_url,
+        managed_issue_url=data.managed_issue_url,
     )
     return await service.read(ctx, skill)
 

@@ -66,6 +66,7 @@ _DONE = {
     LibraryRefresh.WAITING: (
         "agents follow it: the bundled version waits under Skills until it is checked on them"
     ),
+    LibraryRefresh.MANAGED: "managed in an outside source, left alone",
 }
 _WOULD = {
     LibraryRefresh.INSTALL: "would install",
@@ -74,6 +75,7 @@ _WOULD = {
     LibraryRefresh.EDITED: _DONE[LibraryRefresh.EDITED],
     LibraryRefresh.UNTRACKED: _DONE[LibraryRefresh.UNTRACKED],
     LibraryRefresh.WAITING: "agents follow it: would wait under Skills until it is checked on them",
+    LibraryRefresh.MANAGED: _DONE[LibraryRefresh.MANAGED],
 }
 
 

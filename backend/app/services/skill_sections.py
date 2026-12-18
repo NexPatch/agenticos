@@ -19,7 +19,7 @@ from app.schemas.skill import SkillArrangement, SkillSectionKind
 
 DRAFTED = "drafted"
 UNUSED = "unused"
-_ORIGINS = ("origin:org", "origin:private", "origin:platform")
+_ORIGINS = ("origin:managed", "origin:org", "origin:private", "origin:platform")
 
 
 @dataclass(slots=True)
@@ -99,7 +99,11 @@ def by_origin(
     bundled_names: frozenset[str],
     gallery_industries: Mapping[str, str],
 ) -> list[Section]:
-    """The organization's own skills, the private ones, then what shipped with the deployment.
+    """The managed skills, the organization's own, the private ones, then what shipped.
+
+    Managed skills come first and apart: they are installed from an outside
+    source and read-only here (`Skill.managed_by`), whatever their name, so the
+    organization's own section holds only what can be changed in place.
 
     "The organization's own" is every skill written here that is not private -
     one shared with the whole organization or only with chosen groups (`team`),
@@ -111,13 +115,16 @@ def by_origin(
     from - so an organization's own skill that happens to reuse a shipped name
     reads as shipped, as its `built_in` badge already does.
     """
+    managed = Section(key="origin:managed", kind="managed")
     org = Section(key="origin:org", kind="org")
     private = Section(key="origin:private", kind="private")
     platform = Section(key="origin:platform", kind="platform")
     galleries: dict[str, Section] = {}
     for skill in keys:
         industry = gallery_industries.get(skill.name)
-        if industry is not None:
+        if skill.managed_by is not None:
+            managed.skill_ids.append(skill.id)
+        elif industry is not None:
             galleries.setdefault(
                 industry,
                 Section(key=f"origin:gallery:{industry}", kind="gallery", industry=industry),
@@ -129,7 +136,7 @@ def by_origin(
         else:
             org.skill_ids.append(skill.id)
     shipped = [galleries[industry] for industry in sorted(galleries)]
-    return [section for section in (org, private, platform, *shipped) if section.skill_ids]
+    return [section for section in (managed, org, private, platform, *shipped) if section.skill_ids]
 
 
 def by_category(keys: Sequence[SkillKey], *, suggested: Sequence[str]) -> list[Section]:

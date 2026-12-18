@@ -168,6 +168,7 @@ class SkillKey(NamedTuple):
     name: str
     category: str | None
     visibility: str
+    managed_by: str | None = None
 
 
 async def list_visible_keys(
@@ -200,7 +201,7 @@ async def list_visible_keys(
         only_ids=only_ids,
     )
     result = await db.execute(
-        select(Skill.id, Skill.name, Skill.category, Skill.visibility)
+        select(Skill.id, Skill.name, Skill.category, Skill.visibility, Skill.managed_by)
         .where(*where)
         .order_by(*_order_by(sort))
     )
@@ -357,6 +358,9 @@ async def create(
     visibility: str = Visibility.PRIVATE.value,
     library_fingerprint: str | None = None,
     manifest_metadata: dict[str, JsonValue] | None = None,
+    managed_by: str | None = None,
+    managed_source_url: str | None = None,
+    managed_issue_url: str | None = None,
 ) -> Skill:
     skill = Skill(
         organization_id=organization_id,
@@ -368,6 +372,9 @@ async def create(
         visibility=visibility,
         library_fingerprint=library_fingerprint,
         manifest_metadata=manifest_metadata or {},
+        managed_by=managed_by,
+        managed_source_url=managed_source_url,
+        managed_issue_url=managed_issue_url,
     )
     db.add(skill)
     await db.flush()

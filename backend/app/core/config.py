@@ -1450,6 +1450,22 @@ class Settings(BaseSettings):
     # daemon backend.
     COMPUTER_DAEMON_ALLOWED_HOSTS: list[str] = []
 
+    # The email addresses, comma-separated, of the accounts that may write a managed
+    # skill - one whose `managed_by` names an outside source it is installed from.
+    # Nobody else may change, share or delete such a skill, an owner included, or
+    # set the fields that mark one. Empty, which is the default, makes every
+    # managed skill read-only here.
+    MANAGED_SKILLS_WRITERS: str = ""
+
+    @property
+    def managed_skills_writers(self) -> frozenset[str]:
+        """`MANAGED_SKILLS_WRITERS` as case-folded addresses, blanks dropped."""
+        return frozenset(
+            entry.strip().casefold()
+            for entry in self.MANAGED_SKILLS_WRITERS.split(",")
+            if entry.strip()
+        )
+
     # Hosts an MCP connection's own URL may name although they resolve inside the
     # deployment's network, such as a compose service. A listed host may
     # answer a private address in `app.agents.mcp.validate_mcp_url` for a
