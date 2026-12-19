@@ -8,6 +8,23 @@
 # cannot do without is an image nobody else can pull (#1545). `.dockerignore` at
 # the root says what of the tree reaches the daemon.
 
+# CLIProxyAPI (MIT), built from its v8.0.80 tag rather than copied from
+# eceasy/cli-proxy-api:v8.0.80: that binary carries pion/dtls 3.1.5
+# (CVE-2026-135388, CVE-2026-135389, critical), klauspost/compress 1.17.4 and
+# golang.org/x/net 0.60.0, and no CLIProxyAPI release has newer ones yet
+# (v8.1.31 still has dtls 3.1.5). Same source, same build flags as upstream's
+# Dockerfile, only those three modules raised to their fixed versions. When a
+# release carries them, copy from its image again and drop this stage.
+FROM golang:1.26-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS cliproxyapi
+RUN git clone --quiet --depth 1 --branch v8.0.80 https://github.com/router-for-me/CLIProxyAPI.git /src \
+ && test "$(git -C /src rev-parse HEAD)" = f5c5681a8361c9da53e93c60b6507816eee7468b
+WORKDIR /src
+RUN go get github.com/pion/dtls/v3@v3.1.14 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.64.0 \
+ && go mod tidy \
+ && CGO_ENABLED=1 GOOS=linux go build -buildvcs=false -trimpath \
+      -ldflags="-s -w -X 'main.Version=v8.0.80' -X 'main.Commit=f5c5681'" \
+      -o /CLIProxyAPI ./cmd/server/
+
 # Build stage
 FROM python:3.15-slim AS builder
 
@@ -121,8 +138,8 @@ COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /app/
 COPY frontend/licenses/texts /app/licenses/texts
 
 # CLIProxyAPI (MIT), which the `subscription-gateway` service runs once per person
-# for subscription accounts (docs/models.md). Pinned; a static Go binary.
-COPY --from=eceasy/cli-proxy-api:v8.0.80 /CLIProxyAPI/CLIProxyAPI /usr/local/bin/cliproxyapi
+# for subscription accounts (docs/models.md). Built in the `cliproxyapi` stage above.
+COPY --from=cliproxyapi /CLIProxyAPI /usr/local/bin/cliproxyapi
 
 # Add venv to path
 ENV PATH="/app/.venv/bin:$PATH"
