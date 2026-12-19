@@ -901,6 +901,7 @@ SINK_MODULES = {
     "app/services/live_turn.py",
     "app/services/parked_runs.py",
     "app/services/personal_data.py",
+    "app/services/run_request_events.py",
     "app/services/run_stream.py",
     "app/services/visual.py",
     "app/services/voice/pump.py",

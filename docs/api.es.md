@@ -1,5 +1,5 @@
 ---
-source_sha: "b2bc06eb3cd7"
+source_sha: "c7b14f04af32"
 ---
 
 # La API HTTP { #the-http-api }
@@ -436,6 +436,28 @@ el mismo cuerpo con el que responde la llamada síncrona - o `failed` con
 puede enviar un mensaje de seguimiento antes de que termine el run. Lo ejecuta
 un worker, con el mismo runner, budget y aprobaciones que cualquier otra
 superficie.
+
+**Síguelo mientras se escribe.** `GET /api/v1/run-requests/{id}/events` envía
+la misma petición como Server-Sent Events, a quien pueda consultarla: `status`,
+después la respuesta mientras se escribe (`text` con un `delta`; `rewind` con
+un `length` cuando se repite una petición al modelo), cada llamada a una
+herramienta como `step` (`id`, `name`, `state`: `running` y luego `done` o
+`failed`) y por último `done`, con el `status`, el `error` y el `result` que
+responde entonces la consulta. El razonamiento, los argumentos y resultados de
+una llamada y las llamadas que el agente mantiene privadas nunca se envían. Una
+línea de comentario cada 15 segundos mantiene abierto un stream tranquilo; un
+stream dura como mucho una hora y `Last-Event-ID` lo reanuda tras el último
+`id:` leído.
+
+```bash
+curl -N "$BASE/api/v1/run-requests/$REQUEST_ID/events" -H "Authorization: Bearer $AGENTICOS_KEY"
+# event: status
+# data: {"status":"running"}
+#
+# id: 4
+# event: text
+# data: {"delta":"The quarter "}
+```
 
 **Corrige un run en curso.** Envía un mensaje sin adjuntos al mismo endpoint,
 con `Prefer: respond-async`, el `conversation_id` de la primera respuesta y

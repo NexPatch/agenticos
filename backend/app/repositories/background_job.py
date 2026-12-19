@@ -213,7 +213,7 @@ async def claim(
     if row.kind == RUN_AGENT.kind:
         # Handler-only metadata: an older API replica can still read the stored
         # payload of an ordinary run during a rolling upgrade.
-        payload = {**payload, "execution_token": str(_api_attempt_token(row.id, row.started_at))}
+        payload = {**payload, "execution_token": str(api_attempt_token(row.id, row.started_at))}
     return ClaimedJob(
         id=row.id,
         kind=row.kind,
@@ -1004,7 +1004,12 @@ def _api_run_identity(job: RunAgent) -> ColumnElement[bool]:
     )
 
 
-def _api_attempt_token(job_id: UUID, started_at: datetime) -> UUID:
+def api_attempt_token(job_id: UUID, started_at: datetime) -> UUID:
+    """The token a claimed API run's attempt carries as `RunAgent.execution_token`.
+
+    Derived rather than stored, so whoever reads the job row - the steering
+    lookup, the run request's events - names the same attempt the worker runs.
+    """
     # The attempt count alone repeats if an operator requeues a dead job.
     return uuid5(job_id, started_at.astimezone(UTC).isoformat())
 
@@ -1022,9 +1027,7 @@ async def api_steering_target(
         statement = statement.with_for_update()
     row = (await db.execute(statement)).one_or_none()
     return (
-        None
-        if row is None or row.started_at is None
-        else _api_attempt_token(row.id, row.started_at)
+        None if row is None or row.started_at is None else api_attempt_token(row.id, row.started_at)
     )
 
 
