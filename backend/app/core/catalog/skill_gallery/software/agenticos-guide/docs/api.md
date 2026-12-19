@@ -404,6 +404,26 @@ same body the synchronous call answers - or `failed` with `error`. Its
 before the run ends. A worker runs it through the same runner, budget and
 approvals as every other surface.
 
+**Follow it as it is written.** `GET /api/v1/run-requests/{id}/events` sends
+the same request as Server-Sent Events, to whoever may poll it: `status`, then
+the answer as it is written (`text` with a `delta`; `rewind` with a `length`
+when a model request is tried again), each tool call as a `step` (`id`, `name`,
+`state`: `running`, then `done` or `failed`) and last `done`, with the
+`status`, `error` and `result` the poll answers then. The reasoning, a call's
+arguments and results, and calls the agent keeps private are never sent. A
+comment line every 15 seconds keeps a quiet stream open; a stream lasts at
+most an hour, and `Last-Event-ID` resumes after the last `id:` read.
+
+```bash
+curl -N "$BASE/api/v1/run-requests/$REQUEST_ID/events" -H "Authorization: Bearer $AGENTICOS_KEY"
+# event: status
+# data: {"status":"running"}
+#
+# id: 4
+# event: text
+# data: {"delta":"The quarter "}
+```
+
 **Steer a running turn.** Send a text-only follow-up to the same endpoint with
 `Prefer: respond-async`, the `conversation_id` from the first response and
 `"steer": true`. Give each webhook delivery its own `Idempotency-Key` and reuse

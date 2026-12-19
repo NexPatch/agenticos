@@ -1,5 +1,5 @@
 ---
-source_sha: "b2bc06eb3cd7"
+source_sha: "c7b14f04af32"
 ---
 
 # API HTTP { #the-http-api }
@@ -416,6 +416,27 @@ ciałem, którym odpowiada wywołanie synchroniczne - albo `failed` z `error`. J
 `conversation_id` jest znane od pierwszej odpowiedzi, więc kolejną wiadomość
 można wysłać, zanim run się skończy. Wykonuje je worker, przez ten sam runner,
 budżet i zatwierdzenia co na każdej innej powierzchni.
+
+**Czytaj go na bieżąco.** `GET /api/v1/run-requests/{id}/events` wysyła to
+samo żądanie jako Server-Sent Events każdemu, kto może je odpytywać: `status`,
+potem odpowiedź w miarę pisania (`text` z polem `delta`; `rewind` z polem
+`length`, gdy żądanie do modelu jest ponawiane), każde wywołanie narzędzia jako
+`step` (`id`, `name`, `state`: `running`, potem `done` lub `failed`) i na końcu
+`done` ze `status`, `error` i `result`, jakimi odpowiada wtedy odpytywanie.
+Rozumowanie, argumenty i wyniki wywołań oraz wywołania, które agent trzyma
+prywatnie, nigdy nie są wysyłane. Co 15 sekund linia komentarza utrzymuje
+cichy strumień otwarty; strumień trwa najwyżej godzinę, a `Last-Event-ID`
+wznawia go po ostatnim przeczytanym `id:`.
+
+```bash
+curl -N "$BASE/api/v1/run-requests/$REQUEST_ID/events" -H "Authorization: Bearer $AGENTICOS_KEY"
+# event: status
+# data: {"status":"running"}
+#
+# id: 4
+# event: text
+# data: {"delta":"The quarter "}
+```
 
 **Skoryguj trwający run.** Wyślij wiadomość bez załączników na ten sam endpoint,
 z nagłówkiem `Prefer: respond-async`, identyfikatorem `conversation_id` z

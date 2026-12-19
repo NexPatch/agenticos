@@ -3266,6 +3266,7 @@ class TestForwardingToolEvents:
                 "The web_search call failed and the model was asked to try again. "
                 "The server log has the full error."
             ),
+            "outcome": "retried",
         }
         assert collected[0]["result"] == data["content"]
         assert vendor_text in caplog.text
@@ -3295,6 +3296,7 @@ class TestForwardingToolEvents:
                 "A tool call failed and the model was asked to try again. "
                 "The server log has the full error."
             ),
+            "outcome": "retried",
         }
         assert "path must be absolute" in caplog.text
 
