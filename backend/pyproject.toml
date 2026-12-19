@@ -934,6 +934,7 @@ include = [
     "app/repositories/background_worker.py",
     "app/services/background_jobs.py",
     "app/services/api_runs.py",
+    "app/services/run_request_events.py",
     "app/api/routes/v1/admin_background_jobs.py",
     "app/api/routes/v1/run_requests.py",
     "app/services/email/templates.py",
@@ -2117,6 +2118,7 @@ include = [
     "app/repositories/background_worker.py",
     "app/services/background_jobs.py",
     "app/services/api_runs.py",
+    "app/services/run_request_events.py",
     "app/api/routes/v1/admin_background_jobs.py",
     "app/api/routes/v1/run_requests.py",
     # Template-inherited, gated anyway. Its fixed `emails/compiled` path pointed

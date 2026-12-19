@@ -302,7 +302,8 @@ class RunFrames:
                 # inside the stream, which reached the user as
                 # "❌ Error: 'FunctionToolResultEvent' object has no attribute
                 # 'result'" on every tool call in web chat.
-                if tool_event.part.outcome in ERROR_OUTCOMES:
+                failed = tool_event.part.outcome in ERROR_OUTCOMES
+                if failed:
                     logger.warning(
                         "Tool call %s returned %s: %s",
                         tool_event.tool_call_id,
@@ -326,6 +327,9 @@ class RunFrames:
                     {
                         "tool_call_id": tool_event.tool_call_id,
                         "content": content,
+                        # Only on a failure, so a reader that shows a step's
+                        # state need not parse the notice above.
+                        **({"outcome": tool_event.part.outcome} if failed else {}),
                         **({"mcp_app": page_view(app)} if app is not None else {}),
                         **stamps.get(
                             tool_event.tool_call_id,

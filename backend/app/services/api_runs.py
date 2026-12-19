@@ -51,6 +51,7 @@ from app.repositories import background_job as background_job_repo
 from app.repositories import member as member_repo
 from app.repositories import user as user_repo
 from app.schemas.agent import AgentRunRequest, AgentRunResult, RunRequestRead, RunRequestStatus
+from app.services import run_request_events
 from app.services.agent_registry import AgentRegistryService
 from app.services.agent_runner import AgentRunnerService
 from app.services.api_key import ApiKeyService
@@ -214,12 +215,36 @@ class ApiRunService:
         Somebody else's - another organization's, or another person's in this
         one - answers as missing, so a request id cannot be probed.
         """
+        return self.read_request(await self._own(ctx, request_id))
+
+    async def _own(self, ctx: AuthContext, request_id: UUID) -> BackgroundJob:
         job = await background_job_repo.get(self.db, request_id)
         if job is None or job.kind != RUN_AGENT.kind or job.organization_id != ctx.organization_id:
             raise NotFoundError(message="Run request not found", details={"id": str(request_id)})
         if RUN_AGENT.load(job.payload).user_id != ctx.subject_id:
             raise NotFoundError(message="Run request not found", details={"id": str(request_id)})
-        return self.read_request(job)
+        return job
+
+    @staticmethod
+    async def poll(ctx: AuthContext, request_id: UUID) -> tuple[RunRequestRead, UUID | None]:
+        """The caller's request read again, in a session of its own, for its events.
+
+        A stream outlives the route that opened it, and with it the request's
+        session, so each read takes a short one. Also answers the running
+        attempt's token, which names the frames its worker keeps
+        (`run_request_events`): `None` while queued and once finished.
+
+        Raises:
+            NotFoundError: As :meth:`get` does.
+        """
+        async with get_db_context() as db:
+            job = await ApiRunService(db)._own(ctx, request_id)
+            token = (
+                background_job_repo.api_attempt_token(job.id, job.started_at)
+                if job.status == "running" and job.started_at is not None
+                else None
+            )
+            return ApiRunService.read_request(job), token
 
     async def run(self, job: RunAgent) -> AgentRunResult:
         """What the worker does with a queued request: the synchronous call, made now."""
@@ -234,28 +259,31 @@ class ApiRunService:
         # As the synchronous call does: an agent with an `output_schema`
         # answers with an object, which the request's result carries too.
         structured: list[dict[str, Any]] = []
-        output, run = await runner.execute(
-            ctx,
-            job.agent_id,
-            job.prompt,
-            surface=RunSurface.API,
-            conversation_id=job.conversation_id,
-            message_history=history,
-            environment_id=job.environment_id,
-            project_execution_target=job.project_execution_target,
-            attachments=attachments,
-            structured=structured,
-            reports_failure=True,
-            # Asked from a record comment: the prompt quotes the thread, which
-            # people with less access than the asker may have written.
-            quotes_others=job.quotes_others or job.reply is not None,
-            parks_questions=job.parks_questions,
-            steering=(
-                SteeringInbox(poll=partial(self._steering, job, ctx), transcript={})
-                if job.execution_token is not None
-                else None
-            ),
-        )
+        async with run_request_events.traced(job) as frames:
+            output, run = await runner.execute(
+                ctx,
+                job.agent_id,
+                job.prompt,
+                surface=RunSurface.API,
+                conversation_id=job.conversation_id,
+                message_history=history,
+                environment_id=job.environment_id,
+                project_execution_target=job.project_execution_target,
+                attachments=attachments,
+                structured=structured,
+                reports_failure=True,
+                # Asked from a record comment: the prompt quotes the thread, which
+                # people with less access than the asker may have written.
+                quotes_others=job.quotes_others or job.reply is not None,
+                parks_questions=job.parks_questions,
+                # Kept for `GET /run-requests/{id}/events` while it is written.
+                stream=None if frames is None else frames.drive,
+                steering=(
+                    SteeringInbox(poll=partial(self._steering, job, ctx), transcript={})
+                    if job.execution_token is not None
+                    else None
+                ),
+            )
         result = AgentRunResult(
             run_id=run.id,
             conversation_id=job.conversation_id,

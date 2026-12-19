@@ -1,5 +1,5 @@
 ---
-source_sha: "b2bc06eb3cd7"
+source_sha: "c7b14f04af32"
 ---
 
 # Die HTTP-API { #the-http-api }
@@ -451,6 +451,28 @@ demselben Body, mit dem der synchrone Aufruf antwortet - oder `failed` mit
 Folgenachricht kann also gesendet werden, bevor der Run endet. Ein Worker führt
 sie aus, durch denselben Runner, dasselbe Budget und dieselben Freigaben wie
 jede andere Oberfläche.
+
+**Mitlesen, während er geschrieben wird.** `GET /api/v1/run-requests/{id}/events`
+sendet dieselbe Anfrage als Server-Sent Events, an jeden, der sie abfragen darf:
+`status`, dann die Antwort, während sie geschrieben wird (`text` mit einem
+`delta`; `rewind` mit einer `length`, wenn eine Modellanfrage wiederholt wird),
+jeden Tool-Aufruf als `step` (`id`, `name`, `state`: `running`, dann `done`
+oder `failed`) und zuletzt `done` mit `status`, `error` und `result`, wie die
+Abfrage sie dann beantwortet. Das Reasoning, die Argumente und Ergebnisse eines
+Aufrufs und Aufrufe, die der Agent privat hält, werden nie gesendet. Alle 15
+Sekunden hält eine Kommentarzeile einen ruhigen Stream offen; ein Stream dauert
+höchstens eine Stunde, und `Last-Event-ID` setzt nach der zuletzt gelesenen
+`id:` fort.
+
+```bash
+curl -N "$BASE/api/v1/run-requests/$REQUEST_ID/events" -H "Authorization: Bearer $AGENTICOS_KEY"
+# event: status
+# data: {"status":"running"}
+#
+# id: 4
+# event: text
+# data: {"delta":"The quarter "}
+```
 
 **Einen laufenden Run steuern.** Senden Sie eine Folgenachricht ohne Anhänge an
 denselben Endpunkt, mit `Prefer: respond-async`, der `conversation_id` aus der

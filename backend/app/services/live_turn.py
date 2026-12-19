@@ -222,6 +222,40 @@ async def _keep_alive(turn: Turn, marker: str, writer: asyncio.Task[object] | No
             redis_view.failed(logger, "live_turn_alive_failed", error)
 
 
+def _label_key(label: str) -> str:
+    return f"turn:label:{label}"
+
+
+async def label(turn: Turn, name: str) -> None:
+    """Let a reader who knows `name` find this turn without a socket in it. Never raises.
+
+    A queued API run has no socket and no chat open: its asker knows the run
+    request, not the turn, so the worker names the turn after the request's
+    attempt and the events endpoint looks it up (`run_request_events`). Kept as
+    long as the trace may be.
+    """
+    if _redis is None:
+        return
+    try:
+        async with asyncio.timeout(redis_view.TIMEOUT_SECONDS):
+            await _redis.raw.set(_label_key(name), turn.token, ex=TTL_SECONDS)
+    except Exception as error:
+        redis_view.failed(logger, "live_turn_label_failed", error)
+
+
+async def labelled(name: str) -> str | None:
+    """The token of the turn named `name`, or `None` for none or without Redis. Never raises."""
+    if _redis is None:
+        return None
+    try:
+        async with asyncio.timeout(redis_view.TIMEOUT_SECONDS):
+            token = await _redis.raw.get(_label_key(name))
+    except Exception as error:
+        redis_view.failed(logger, "live_turn_labelled_failed", error)
+        return None
+    return token if isinstance(token, str) and token else None
+
+
 async def may_stop(conversation_id: str, token: str, owner: TurnOwner) -> bool:
     """Whether this exact live turn belongs to the authenticated principal."""
     if _redis is None:

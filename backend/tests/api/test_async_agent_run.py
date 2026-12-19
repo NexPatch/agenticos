@@ -17,6 +17,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.api import deps
+from app.core.exceptions import NotFoundError
 from app.core.permissions import AuthContext, OrgRoleName
 from app.main import app
 from app.schemas.agent import MAX_RUN_FILES, MAX_RUN_PROMPT_CHARS, RunRequestRead
@@ -291,3 +292,35 @@ async def test_the_run_response_carries_why_a_completed_answer_is_partial() -> N
 
     assert partial.json()["partial_reason"] == "request_limit"
     assert "partial_reason" not in whole.json()
+
+
+async def test_a_request_is_followed_as_events_from_its_location(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Someone else's request is a `404` before the stream opens; one's own streams."""
+    api_runs = MagicMock(get=AsyncMock(return_value=_QUEUED))
+    reads: list[int] = []
+
+    async def stream(poll: object, *, after: int) -> AsyncIterator[str]:
+        reads.append(after)
+        yield 'event: done\ndata: {"status":"completed"}\n\n'
+
+    monkeypatch.setattr("app.services.run_request_events.stream", stream)
+    async with _client(api_runs) as client:
+        response = await client.get(
+            f"/api/v1/run-requests/{_QUEUED.id}/events", headers={"Last-Event-ID": "41"}
+        )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert response.headers["cache-control"] == "no-cache"
+    assert response.text == 'event: done\ndata: {"status":"completed"}\n\n'
+    assert reads == [41]
+
+
+async def test_someone_else_s_request_has_no_events() -> None:
+    api_runs = MagicMock(get=AsyncMock(side_effect=NotFoundError(message="Run request not found")))
+    async with _client(api_runs) as client:
+        response = await client.get(f"/api/v1/run-requests/{_QUEUED.id}/events")
+
+    assert response.status_code == 404
