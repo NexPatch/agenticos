@@ -371,7 +371,8 @@ def build_artifacts_toolset(
         `"three/addons/": "./lib/three-0.186.0/addons/"`), where only these addons are
         served: `controls/OrbitControls.js`, `loaders/GLTFLoader.js`,
         `environments/RoomEnvironment.js`, `geometries/RoundedBoxGeometry.js`,
-        `utils/BufferGeometryUtils.js`, `utils/SkeletonUtils.js` and, under
+        `objects/Reflector.js`, `utils/BufferGeometryUtils.js`,
+        `utils/SkeletonUtils.js` and, under
         `postprocessing/`, `EffectComposer.js`, `RenderPass.js`, `ShaderPass.js`,
         `UnrealBloomPass.js`, `SMAAPass.js` and `OutputPass.js`;
         a map through `lib/leaflet-1.9.4/leaflet.css`, `lib/leaflet-1.9.4/leaflet.js`

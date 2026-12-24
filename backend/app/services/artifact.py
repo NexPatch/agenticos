@@ -528,11 +528,12 @@ ARTIFACT_LIBRARY: dict[str, str] = {
     "three-0.186.0/three.module.js": "text/javascript; charset=utf-8",
     "three-0.186.0/three.core.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/controls/OrbitControls.js": "text/javascript; charset=utf-8",
-    # The addons a lit scene needs (glow, models, environment light, rounded boxes)
+    # The addons a lit scene needs (glow, models, environment light, rounded boxes, mirrors)
     # and every file they import, or a page's import would fail on the second hop.
     "three-0.186.0/addons/environments/RoomEnvironment.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/geometries/RoundedBoxGeometry.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/loaders/GLTFLoader.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/objects/Reflector.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/postprocessing/EffectComposer.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/postprocessing/MaskPass.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/postprocessing/OutputPass.js": "text/javascript; charset=utf-8",

@@ -387,7 +387,8 @@ three.js is served as ES modules. The import map must come before your module:
 - `OrbitControls` with `enableDamping` so the person can turn the scene; aim the
   camera at the subject and frame it fully on first render.
 - Served besides it: `loaders/GLTFLoader.js`, `environments/RoomEnvironment.js`,
-  `geometries/RoundedBoxGeometry.js`, `utils/BufferGeometryUtils.js`,
+  `geometries/RoundedBoxGeometry.js`, `objects/Reflector.js` (a flat mirror: ice,
+  water, a polished floor; it draws the scene once more), `utils/BufferGeometryUtils.js`,
   `utils/SkeletonUtils.js`, and `postprocessing/` with `EffectComposer.js`,
   `RenderPass.js`, `ShaderPass.js`, `UnrealBloomPass.js`, `SMAAPass.js` and
   `OutputPass.js`. Another `three/addons/` import (text, other loaders) fails and
