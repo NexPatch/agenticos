@@ -69,6 +69,23 @@ export function requestedLink(event: MessageEvent, frame: HTMLIFrameElement | nu
   }
 }
 
+/** What a page posts when it is a scene or an app that wants the whole window. */
+const WHOLE_WINDOW = "agenticos:whole-window";
+
+/**
+ * Whether a message is this frame's page asking for the whole window.
+ *
+ * The same source check as `requestedLink`. All it changes is the strip above the
+ * page, which floats over it as on a phone: the way back and the controls stay.
+ */
+export function asksWholeWindow(event: MessageEvent, frame: HTMLIFrameElement | null): boolean {
+  if (frame === null || event.source !== frame.contentWindow) return false;
+  const data: unknown = event.data;
+  return (
+    typeof data === "object" && data !== null && (data as { type?: unknown }).type === WHOLE_WINDOW
+  );
+}
+
 /** What the data bridge inside a bound page posts while it waits for its data. */
 const READY = "agenticos:ready";
 
@@ -308,6 +325,8 @@ export interface ServedSummary {
 export interface DataBridge {
   refresh: () => Promise<void>;
   status: BridgeStatus;
+  /** The page on screen asked for the whole window. */
+  wholeWindow: boolean;
   /** What the page may ask the person to run, for the strip that lists it. */
   actions: ArtifactActionView[];
   /** Runs the page started that now wait on someone. */
@@ -505,6 +524,18 @@ export function ArtifactFrame({
     setLoadedNonce(nonce);
   }, [onLoad, onRunLoad, onTaskLoad, nonce]);
 
+  // Kept with the address that asked: another version starts under the strip again.
+  const url = view.data?.url;
+  const [askedBy, setAskedBy] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    const listen = (event: MessageEvent) => {
+      if (asksWholeWindow(event, frame.current)) setAskedBy(url);
+    };
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, [url]);
+  const wholeWindow = url !== undefined && askedBy === url;
+
   const { refetch: refetchData } = data;
   const { refetch: refetchView } = view;
   const refresh = useCallback(async () => {
@@ -540,8 +571,8 @@ export function ArtifactFrame({
   // re-render, hand a new callback, and be called again, forever.
   const { paused, agentRuns, answered, dismiss } = run;
   const bridge = useMemo<DataBridge>(
-    () => ({ refresh, status, actions, paused, agentRuns, answered, dismiss }),
-    [refresh, status, actions, paused, agentRuns, answered, dismiss],
+    () => ({ refresh, status, wholeWindow, actions, paused, agentRuns, answered, dismiss }),
+    [refresh, status, wholeWindow, actions, paused, agentRuns, answered, dismiss],
   );
   const report = useRef(onBridge);
   useEffect(() => {

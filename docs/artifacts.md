@@ -996,6 +996,23 @@ it with the other bundled skills, an existing one through `seed-skills`, and the
 Apps capability's **Page style** tab in the Builder offers it. Edit the
 skill to describe your own brand, and the agent follows it.
 
+### A page that fills the window { #whole-window }
+
+An App opens under one strip of the console: the way back, its title and its
+controls. A scene, a game or a map can ask for the whole window instead:
+
+```html
+<script>
+  if (parent !== window) parent.postMessage({ type: "agenticos:whole-window" }, "*");
+</script>
+```
+
+The strip then floats over the page on every width, as it always does on a phone:
+a round button at the top left leads back, one at the top right opens the
+controls. Keep about 70 pixels free in both corners. The request holds for the
+version on screen. A page with [tasks](#app-tasks) keeps its strip, and the public
+link keeps its header.
+
 ### The page contract and the publish warnings
 
 The agent cannot see the page it publishes, so the platform tells it what a page
