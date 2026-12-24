@@ -230,7 +230,8 @@ class VisualsToolset:
           `import * as THREE from "three"` and
           `import { OrbitControls } from "three/addons/controls/OrbitControls.js"`.
           Also served: `loaders/GLTFLoader.js`, `environments/RoomEnvironment.js`,
-          `geometries/RoundedBoxGeometry.js`, `utils/BufferGeometryUtils.js`,
+          `geometries/RoundedBoxGeometry.js`, `objects/Reflector.js`,
+          `utils/BufferGeometryUtils.js`,
           `utils/SkeletonUtils.js` and, under `postprocessing/`, `EffectComposer.js`,
           `RenderPass.js`, `ShaderPass.js`, `UnrealBloomPass.js`, `SMAAPass.js` and
           `OutputPass.js`. Any other `three/addons/` import fails and the scene never

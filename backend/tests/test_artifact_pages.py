@@ -1563,6 +1563,7 @@ def test_every_import_of_a_served_three_addon_is_served_too() -> None:
     root = "three-0.186.0/addons/"
     addons = [name for name in ARTIFACT_LIBRARY if name.startswith(root)]
     assert root + "postprocessing/UnrealBloomPass.js" in addons
+    assert root + "objects/Reflector.js" in addons
     for name in addons:
         source = (_LIBRARY_ROOT / name).read_text(encoding="utf-8")
         for target in re.findall(r"from\s+'(\.[^']+)'", source):
