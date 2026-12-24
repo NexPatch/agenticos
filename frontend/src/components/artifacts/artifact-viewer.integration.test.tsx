@@ -304,6 +304,35 @@ describe("ArtifactViewer", () => {
     expect(sharingPanel).not.toHaveBeenCalled();
   });
 
+  it("floats the strip over a page that asks for the whole window", async () => {
+    useArtifactMock.mockReturnValue(state(detail()));
+    render(<ArtifactViewer artifactId="a1" initialVersionId={null} />);
+    const strip = screen.getByRole("banner");
+    expect(strip).not.toHaveClass("sm:absolute");
+
+    postFromFrame({ type: "agenticos:whole-window" });
+    expect(strip).toHaveClass("sm:absolute");
+    // The way back and the controls stay, on every width.
+    expect(screen.getByRole("link", { name: "Back to apps" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "App controls" })).not.toHaveClass("sm:hidden");
+    await userEvent.click(screen.getByRole("button", { name: "App controls" }));
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+  });
+
+  it("puts the strip back for a version that did not ask", () => {
+    useArtifactMock.mockReturnValue(state(detail()));
+    const { rerender } = render(<ArtifactViewer artifactId="a1" initialVersionId={null} />);
+    postFromFrame({ type: "agenticos:whole-window" });
+    expect(screen.getByRole("banner")).toHaveClass("sm:absolute");
+
+    useArtifactViewMock.mockReturnValue({
+      ...STATIC_VIEW,
+      data: { ...STATIC_VIEW.data, url: "https://api/c/older" },
+    });
+    rerender(<ArtifactViewer artifactId="a1" initialVersionId={null} />);
+    expect(screen.getByRole("banner")).not.toHaveClass("sm:absolute");
+  });
+
   it("opens floating controls and returns focus when Escape closes them", async () => {
     useArtifactMock.mockReturnValue(state(detail()));
     render(<ArtifactViewer artifactId="a1" initialVersionId={null} />);

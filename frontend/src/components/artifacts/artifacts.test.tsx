@@ -12,6 +12,7 @@ import {
   ArtifactFrameView,
   type DataBridge,
   readyFrom,
+  asksWholeWindow,
   requestedLink,
 } from "./artifact-frame";
 import { PublicArtifact } from "./public-artifact";
@@ -987,6 +988,26 @@ describe("what counts as a link request", () => {
     ["not an address", { type: "agenticos:open-link", href: "::::" }, frame],
   ])("refuses %s", (_label, data, target) => {
     expect(requestedLink(message(data), target as HTMLIFrameElement | null)).toBeNull();
+  });
+});
+
+describe("what counts as asking for the whole window", () => {
+  const frame = { contentWindow: window } as unknown as HTMLIFrameElement;
+  const message = (data: unknown) =>
+    new MessageEvent("message", { data, source: window as Window });
+
+  it("takes the frame's own message", () => {
+    expect(asksWholeWindow(message({ type: "agenticos:whole-window" }), frame)).toBe(true);
+  });
+
+  it.each([
+    ["no frame", { type: "agenticos:whole-window" }, null],
+    ["another window", { type: "agenticos:whole-window" }, { contentWindow: {} }],
+    ["not an object", "agenticos:whole-window", frame],
+    ["null", null, frame],
+    ["another type", { type: "agenticos:open-link" }, frame],
+  ])("refuses %s", (_label, data, target) => {
+    expect(asksWholeWindow(message(data), target as HTMLIFrameElement | null)).toBe(false);
   });
 });
 

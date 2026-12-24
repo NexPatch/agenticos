@@ -49,7 +49,7 @@ import type { ArtifactShareRequest } from "@/types/artifact";
  * One box for the strip and the page, so nothing the layout spaces its children
  * with - the maintenance gate's gap - opens a band between them.
  */
-const VIEWER = "flex min-h-0 flex-1 flex-col";
+const VIEWER = "relative flex min-h-0 flex-1 flex-col";
 
 interface ArtifactViewerProps {
   backHref?: string | null;
@@ -305,6 +305,7 @@ export function ArtifactViewer({
         }
         actions={bridge?.actions}
         hasTaskBar={showTaskBar}
+        floating={bridge?.wholeWindow === true && !showTaskBar}
         onShare={() => setSharing(true)}
         onArchive={() => setArchiving(true)}
         onDelete={() => setConfirming(true)}

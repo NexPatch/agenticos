@@ -394,7 +394,10 @@ def build_artifacts_toolset(
         verify contrast, responsive layouts and every control. The console's neutral
         appearance is not a mandatory theme for generated Apps. Before building a page, load the
         `artifact-pages` skill if it is listed - it has the templates and every
-        component. Links to other sites work: the person is asked before one opens.
+        component. A scene, a game or a map that should fill the window runs
+        `parent.postMessage({type: "agenticos:whole-window"}, "*")` and keeps 70 pixels
+        free in the top left and top right corners, where the console's buttons float
+        (on a phone they float over every page). Links to other sites work: the person is asked before one opens.
         For tabular numbers you only want shown in the chat, use `create_chart` instead.
 
         Pass exactly one of `path`, `content` or `edits`.

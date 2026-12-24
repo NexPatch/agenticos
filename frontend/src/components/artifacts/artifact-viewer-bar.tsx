@@ -77,6 +77,8 @@ interface ArtifactViewerBarProps {
   actions?: readonly ArtifactActionView[];
   /** The task strip needs room below the header on narrow screens. */
   hasTaskBar?: boolean;
+  /** The page asked for the whole window: the strip floats over it on every width. */
+  floating?: boolean;
   /** The version picker, which only the loaded page has. */
   children?: React.ReactNode;
   onShare?: () => void;
@@ -106,6 +108,7 @@ export function ArtifactViewerBar({
   live,
   actions = [],
   hasTaskBar = false,
+  floating = false,
   children,
   onShare,
   onArchive,
@@ -144,12 +147,18 @@ export function ArtifactViewerBar({
         hasTaskBar
           ? "max-sm:relative max-sm:px-3 max-sm:pt-[calc(max(var(--shell-inset-top,0px),env(safe-area-inset-top))+0.5rem)] max-sm:pb-2"
           : "max-sm:pointer-events-none max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(max(var(--shell-inset-top,0px),env(safe-area-inset-top))+0.75rem)] max-sm:border-0",
+        floating &&
+          "sm:pointer-events-none sm:absolute sm:inset-x-3 sm:top-3 sm:z-40 sm:min-h-0 sm:justify-between sm:border-0 sm:p-0",
       )}
     >
       <IconButton
         asChild
         aria-label={backHref ? t("backToConversation") : t("backToArtifacts")}
-        className="max-sm:bg-background/95 max-sm:pointer-events-auto max-sm:size-9 max-sm:rounded-full max-sm:border max-sm:shadow-sm"
+        className={cn(
+          "max-sm:bg-background/95 max-sm:pointer-events-auto max-sm:size-9 max-sm:rounded-full max-sm:border max-sm:shadow-sm",
+          floating &&
+            "sm:bg-background/95 sm:pointer-events-auto sm:size-9 sm:rounded-full sm:border sm:shadow-sm",
+        )}
       >
         <Link href={backHref ?? ROUTES.ARTIFACTS}>
           <ArrowLeft className="h-4 w-4" />
@@ -163,6 +172,10 @@ export function ArtifactViewerBar({
           renaming
             ? "max-sm:bg-background/95 max-sm:pointer-events-auto max-sm:rounded-xl max-sm:border max-sm:p-1.5 max-sm:shadow-sm"
             : "max-sm:sr-only",
+          floating &&
+            (renaming
+              ? "sm:bg-background/95 sm:pointer-events-auto sm:rounded-xl sm:border sm:p-1.5 sm:shadow-sm"
+              : "sm:sr-only"),
         )}
       >
         {artifact !== null && (
@@ -195,9 +208,15 @@ export function ArtifactViewerBar({
           </>
         )}
       </div>
-      <RestartTourButton />
+      {!floating && <RestartTourButton />}
       {live !== undefined && (
-        <span className="max-sm:bg-background/95 shrink-0 max-sm:rounded-full max-sm:border max-sm:px-3 max-sm:py-2 max-sm:shadow-sm">
+        <span
+          className={cn(
+            "max-sm:bg-background/95 shrink-0 max-sm:rounded-full max-sm:border max-sm:px-3 max-sm:py-2 max-sm:shadow-sm",
+            floating &&
+              "sm:bg-background/95 sm:rounded-full sm:border sm:px-3 sm:py-2 sm:shadow-sm",
+          )}
+        >
           <LiveBadge health={live} />
         </span>
       )}
@@ -209,7 +228,10 @@ export function ArtifactViewerBar({
           aria-controls={controlsId}
           aria-describedby={waitingRequests > 0 ? `${controlsId}-waiting` : undefined}
           onClick={() => setControlsOpen(!controlsOpen)}
-          className="bg-background/95 pointer-events-auto relative size-11 rounded-full border shadow-sm sm:hidden"
+          className={cn(
+            "bg-background/95 pointer-events-auto relative size-11 rounded-full border shadow-sm",
+            !floating && "sm:hidden",
+          )}
         >
           {controlsOpen ? <X aria-hidden /> : <SlidersHorizontal aria-hidden />}
           {waitingRequests > 0 && (
@@ -231,9 +253,17 @@ export function ArtifactViewerBar({
             "max-sm:bg-background flex min-w-0 items-center justify-start gap-1 overflow-x-auto max-sm:pointer-events-auto max-sm:absolute max-sm:inset-x-0 max-sm:flex-wrap max-sm:rounded-xl max-sm:border max-sm:p-2 max-sm:shadow-lg sm:max-w-full sm:shrink-0 sm:justify-end",
             hasTaskBar ? "max-sm:inset-x-3 max-sm:top-full" : "max-sm:top-14",
             !controlsOpen && "max-sm:hidden",
+            floating &&
+              "sm:bg-background sm:pointer-events-auto sm:absolute sm:top-14 sm:right-0 sm:rounded-xl sm:border sm:p-2 sm:shadow-lg",
+            floating && !controlsOpen && "sm:hidden",
           )}
         >
-          <p className="w-full truncate px-1 pb-1 text-sm font-medium sm:hidden">
+          <p
+            className={cn(
+              "w-full truncate px-1 pb-1 text-sm font-medium",
+              floating ? "sm:w-auto sm:max-w-60 sm:pb-0" : "sm:hidden",
+            )}
+          >
             {artifact.title}
           </p>
           {children}
