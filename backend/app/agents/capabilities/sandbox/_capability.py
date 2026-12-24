@@ -20,6 +20,7 @@ from pydantic_ai_backends import ConsoleCapability, StateWorkspace
 from pydantic_ai_backends.toolsets.descriptions import TOOL_TEXT
 
 from app.agents.capabilities._registry import CapabilityToolInfo
+from app.agents.capabilities.sandbox import _grep  # noqa: F401  (adds `-E` to the search)
 from app.agents.capabilities.sandbox._permissions import workspace_ruleset
 from app.agents.capabilities.sandbox._present import (
     PRESENT_FILE_TOOL,
