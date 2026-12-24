@@ -976,7 +976,8 @@ drives. Start it with `docker compose --profile artifact-render up -d`, then set
 `ARTIFACT_RENDER_CDP_URL=http://artifact-render:9222`. Do not add
 `artifact-render` to `BROWSER_CDP_ALLOWED_HOSTS`: that list is for browsing
 agents, and the renderer needs no entry there. One process draws two pages at a
-time, each within 15 seconds.
+time, each within 15 seconds, or 45 for a page that loads three.js. Such a page is
+drawn on the CPU; give `artifact-render` more than one if agents build 3D pages.
 
 ## Agent workspaces
 

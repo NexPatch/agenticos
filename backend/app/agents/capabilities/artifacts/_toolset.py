@@ -368,8 +368,12 @@ def build_artifacts_toolset(
         (`window.mermaid`) for diagrams; three.js as ES modules through an import map
         (`"three": "./lib/three-0.186.0/three.module.js"`, with
         `lib/three-0.186.0/three.core.js` beside it and
-        `lib/three-0.186.0/addons/controls/OrbitControls.js` under `three/addons/`, the
-        only addon served);
+        `"three/addons/": "./lib/three-0.186.0/addons/"`), where only these addons are
+        served: `controls/OrbitControls.js`, `loaders/GLTFLoader.js`,
+        `environments/RoomEnvironment.js`, `geometries/RoundedBoxGeometry.js`,
+        `utils/BufferGeometryUtils.js`, `utils/SkeletonUtils.js` and, under
+        `postprocessing/`, `EffectComposer.js`, `RenderPass.js`, `ShaderPass.js`,
+        `UnrealBloomPass.js`, `SMAAPass.js` and `OutputPass.js`;
         a map through `lib/leaflet-1.9.4/leaflet.css`, `lib/leaflet-1.9.4/leaflet.js`
         and `lib/agenticos-map-2.js` (`AOMap.itinerary`: numbered pins in order, on the
         deployment's map tiles or as an outline without them - its own layout, so no
@@ -902,7 +906,7 @@ def build_artifacts_toolset(
             10 of each; then the problems `publish_artifact` warns about. The picture
             follows as an image, at most 2400 pixels tall. Without a renderer on this
             deployment, for a model set up without images, or for a page still
-            running after 15 seconds, the report says so and comes without it. When
+            running after 15 seconds (45 for a page with three.js), the report says so and comes without it. When
             there is no page of that name this run may open, a sentence saying so.
         """
         # Function-local, as above; and the renderer imports the artifact service.
@@ -992,9 +996,17 @@ def _audience_note(published: PublishedArtifact) -> str | None:
 def _drawn_outcome(drawn: Rendered, *, screenshot: bool) -> str:
     """The report's last line: what became of the picture."""
     if drawn.timed_out:
+        still = f"Screenshot: not taken - the page was still running after {drawn.deadline:.0f} seconds."
+        if drawn.scene:
+            return (
+                f"{still} The preview draws 3D without a graphics card, so a heavy scene can "
+                "run out of time here and still be smooth for people. Look for a loop that "
+                "never ends; then merge or instance repeated meshes, use fewer lights with "
+                "shadows and smaller shadow maps. Say that the page was not seen."
+            )
         return (
-            "Screenshot: not taken - the page was still running after 15 seconds. Look for a "
-            "loop that never ends, or a script waiting on something that never comes."
+            f"{still} Look for a loop that never ends, or a script waiting on something "
+            "that never comes."
         )
     if not screenshot:
         return _NO_IMAGES

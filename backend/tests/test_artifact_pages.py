@@ -8,6 +8,7 @@ at the repository edge; `tests/integration/test_artifacts.py` proves the rows.
 
 import hashlib
 import json
+import posixpath
 import re
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -32,7 +33,7 @@ from app.db.models.artifact import Artifact, ArtifactMediaType, ArtifactVersion,
 from app.db.models.resource_grant import Visibility
 from app.schemas.artifact import ArtifactBinding, ArtifactPublicLinkUpdate, BindingReach
 from app.services import artifact as artifacts
-from app.services.artifact import ArtifactService
+from app.services.artifact import _LIBRARY_ROOT, ARTIFACT_LIBRARY, ArtifactService
 from app.services.artifact_bindings import Refused
 from app.services.artifact_consent import Served, VersionConsent
 from app.services.artifact_lint import KIT_CLASSES, lint_page
@@ -1514,8 +1515,16 @@ class TestTheBundledSkill:
         from app.agents.capabilities.artifacts._toolset import build_artifacts_toolset
 
         tool = build_artifacts_toolset(table_grants={}).tools["publish_artifact"]
-        for name in set(artifacts.ARTIFACT_LIBRARY) - artifacts.FRAME_ONLY_LIBRARY:
-            assert f"lib/{name}" in (tool.description or "")
+        text = tool.description or ""
+        offered = set(artifacts.ARTIFACT_LIBRARY) - artifacts.FRAME_ONLY_LIBRARY
+        for name in offered - artifacts.LIBRARY_PARTS:
+            # An addon is named by its place under `three/addons/`; those of one
+            # folder may share the folder's name.
+            _, addon, path = name.partition("three-0.186.0/addons/")
+            if addon:
+                assert path in text or posixpath.basename(path) in text
+            else:
+                assert f"lib/{name}" in text
 
 
 @pytest.mark.parametrize("enabled", [True, False])
@@ -1547,3 +1556,14 @@ async def test_a_public_page_without_its_organization_is_not_served() -> None:
         pytest.raises(NotFoundError),
     ):
         await _service().public_view("k")
+
+
+def test_every_import_of_a_served_three_addon_is_served_too() -> None:
+    """An addon whose own import is missing fails in the browser, not at publish."""
+    root = "three-0.186.0/addons/"
+    addons = [name for name in ARTIFACT_LIBRARY if name.startswith(root)]
+    assert root + "postprocessing/UnrealBloomPass.js" in addons
+    for name in addons:
+        source = (_LIBRARY_ROOT / name).read_text(encoding="utf-8")
+        for target in re.findall(r"from\s+'(\.[^']+)'", source):
+            assert posixpath.normpath(posixpath.join(posixpath.dirname(name), target)) in addons

@@ -229,9 +229,12 @@ class VisualsToolset:
           "three/addons/": "./lib/three-0.186.0/addons/"}}</script>`, then
           `import * as THREE from "three"` and
           `import { OrbitControls } from "three/addons/controls/OrbitControls.js"`.
-          OrbitControls is the only addon served: any other `three/addons/` import
-          fails and the scene never draws, so build rounded boxes, text and other
-          shapes from the core geometries.
+          Also served: `loaders/GLTFLoader.js`, `environments/RoomEnvironment.js`,
+          `geometries/RoundedBoxGeometry.js`, `utils/BufferGeometryUtils.js`,
+          `utils/SkeletonUtils.js` and, under `postprocessing/`, `EffectComposer.js`,
+          `RenderPass.js`, `ShaderPass.js`, `UnrealBloomPass.js`, `SMAAPass.js` and
+          `OutputPass.js`. Any other `three/addons/` import fails and the scene never
+          draws.
         - a world map - countries shaded by a value, pins, routes - with no tile server:
           `lib/topojson-client-3.1.0.min.js`, `lib/world-atlas-2.0.2-110m.js` and
           `lib/agenticos-worldmap-1.js` after d3, then `AOWorldMap.draw(element,
