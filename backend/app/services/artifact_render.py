@@ -75,6 +75,11 @@ MAX_HEIGHT = 2400
 DEADLINE_SECONDS = 15.0
 """How long one render may take, connecting included. A page still running at the
 deadline is a page with a loop in it, and that is the answer."""
+SCENE_DEADLINE_SECONDS = 45.0
+"""The same for a page that loads three.js. The browser has no graphics card, so
+WebGL is drawn on its CPU: compiling the shaders and the first frames of a
+finished scene take longer than any chart, without a loop in it."""
+_SCENE_MARK = b"lib/three-"
 SETTLE_SECONDS = 1.0
 """How long after `load` the page is left to draw its data and finish its charts."""
 _RESIZE_SECONDS = 0.25
@@ -155,6 +160,16 @@ class RenderRequest:
     width: int = WIDTH
     appearance: Literal["light", "dark"] = "light"
 
+    @property
+    def scene(self) -> bool:
+        """Whether the page loads three.js, and so draws WebGL on the browser's CPU."""
+        return _SCENE_MARK in self.document
+
+    @property
+    def deadline(self) -> float:
+        """How long this page may take, in seconds."""
+        return SCENE_DEADLINE_SECONDS if self.scene else DEADLINE_SECONDS
+
 
 @dataclass
 class Rendered:
@@ -170,6 +185,10 @@ class Rendered:
     asked: bool = False
     """Whether the page asked for its data - it called `agenticos.onData`."""
     timed_out: bool = False
+    deadline: float = DEADLINE_SECONDS
+    """The seconds this render had."""
+    scene: bool = False
+    """Whether the page loads three.js."""
     errors: list[str] = field(default_factory=list)
     """Uncaught exceptions, with their line."""
     console: list[str] = field(default_factory=list)
@@ -234,8 +253,9 @@ def _gate() -> asyncio.Semaphore:
 async def render(request: RenderRequest, *, connect: Connector | None = None) -> Rendered:
     """Draw one page in the operator's browser and say what happened while it ran.
 
-    Waits up to :data:`DEADLINE_SECONDS` for a free renderer, then gives the render
-    the same again. A render that runs out of time is answered, not raised:
+    Waits up to :data:`SCENE_DEADLINE_SECONDS` for a free renderer - as long as the
+    slowest page may hold one - then gives the render its own
+    :attr:`RenderRequest.deadline`. A render that runs out of time is answered, not raised:
     `timed_out` with no image, because a page that never finishes loading is
     something the agent that wrote it has to hear.
 
@@ -251,7 +271,7 @@ async def render(request: RenderRequest, *, connect: Connector | None = None) ->
     endpoint = configured_endpoint()
     gate = _gate()
     try:
-        async with asyncio.timeout(DEADLINE_SECONDS):
+        async with asyncio.timeout(SCENE_DEADLINE_SECONDS):
             await gate.acquire()
     except TimeoutError:
         raise ExternalServiceError(message=_BUSY) from None
@@ -263,10 +283,10 @@ async def render(request: RenderRequest, *, connect: Connector | None = None) ->
 
 async def _render(request: RenderRequest, endpoint: str, connect: Connector) -> Rendered:
     """Connect, draw and dispose, all within one deadline but the disposal."""
-    found = Rendered(width=request.width)
+    found = Rendered(width=request.width, deadline=request.deadline, scene=request.scene)
     drawing: _Render | None = None
     try:
-        async with asyncio.timeout(DEADLINE_SECONDS):
+        async with asyncio.timeout(request.deadline):
             drawing = _Render(request, found, await connect(endpoint))
             await drawing.run()
     except TimeoutError:

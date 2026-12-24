@@ -669,6 +669,26 @@ class TestEveryRenderEnds:
         ]
         assert browser.closed is True
 
+    @pytest.mark.parametrize(
+        ("document", "scene"),
+        [(b"<p>no 3D</p>", False), (b'{"three": "./lib/three-0.186.0/three.module.js"}', True)],
+    )
+    async def test_only_a_page_with_three_js_gets_the_longer_deadline(
+        self, document: bytes, scene: bool
+    ) -> None:
+        request = renderer.RenderRequest(document=document, nonce="n", bindings=None)
+        short, long = (5, 0.05) if scene else (0.05, 5)
+        with (
+            patch.object(renderer, "DEADLINE_SECONDS", short),
+            patch.object(renderer, "SCENE_DEADLINE_SECONDS", long),
+        ):
+            drawn = await renderer.render(
+                request, connect=AsyncMock(return_value=FakeBrowser(events=[]))
+            )
+        assert drawn.timed_out is True
+        assert drawn.scene is scene
+        assert drawn.deadline == 0.05
+
     async def test_a_finished_render_disposes_its_context_too(self) -> None:
         browser = FakeBrowser()
         await _render(browser)
@@ -715,7 +735,7 @@ class TestEveryRenderEnds:
             await gate.acquire()
         try:
             with (
-                patch.object(renderer, "DEADLINE_SECONDS", 0.05),
+                patch.object(renderer, "SCENE_DEADLINE_SECONDS", 0.05),
                 pytest.raises(ExternalServiceError, match="busy"),
             ):
                 await renderer.render(_request(), connect=AsyncMock())

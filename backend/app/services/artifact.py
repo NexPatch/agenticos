@@ -528,6 +528,25 @@ ARTIFACT_LIBRARY: dict[str, str] = {
     "three-0.186.0/three.module.js": "text/javascript; charset=utf-8",
     "three-0.186.0/three.core.js": "text/javascript; charset=utf-8",
     "three-0.186.0/addons/controls/OrbitControls.js": "text/javascript; charset=utf-8",
+    # The addons a lit scene needs (glow, models, environment light, rounded boxes)
+    # and every file they import, or a page's import would fail on the second hop.
+    "three-0.186.0/addons/environments/RoomEnvironment.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/geometries/RoundedBoxGeometry.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/loaders/GLTFLoader.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/EffectComposer.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/MaskPass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/OutputPass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/Pass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/RenderPass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/SMAAPass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/ShaderPass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/postprocessing/UnrealBloomPass.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/shaders/CopyShader.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/shaders/LuminosityHighPassShader.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/shaders/OutputShader.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/shaders/SMAAShader.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/utils/BufferGeometryUtils.js": "text/javascript; charset=utf-8",
+    "three-0.186.0/addons/utils/SkeletonUtils.js": "text/javascript; charset=utf-8",
     # Leaflet and the map kit draw an itinerary on the deployment's tile server
     # (`VISUAL_MAP_TILES`), or as an outline of its stops where there is none.
     "leaflet-1.9.4/leaflet.js": "text/javascript; charset=utf-8",
@@ -554,6 +573,19 @@ FRAME_ONLY_LIBRARY = frozenset({"idiomorph-0.8.0.min.js"})
 The frame morphs a drawing's markup in place while it streams; a page has no use
 for that, so the tool text does not name it.
 """
+
+LIBRARY_PARTS = frozenset(
+    f"three-0.186.0/addons/{part}"
+    for part in (
+        "postprocessing/MaskPass.js",
+        "postprocessing/Pass.js",
+        "shaders/CopyShader.js",
+        "shaders/LuminosityHighPassShader.js",
+        "shaders/OutputShader.js",
+        "shaders/SMAAShader.js",
+    )
+)
+"""Files of the set only another file of it imports, so the tool text does not name them."""
 
 _library_bytes: dict[str, bytes] = {}
 

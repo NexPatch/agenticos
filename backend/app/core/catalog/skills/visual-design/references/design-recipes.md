@@ -385,13 +385,17 @@ three.js is served as ES modules. The import map must come before your module:
 - Size the renderer to its stage element, cap `setPixelRatio` at 2, and resize
   with a `ResizeObserver` on the stage.
 - `OrbitControls` with `enableDamping` so the person can turn the scene; aim the
-  camera at the subject and frame it fully on first render. It is the only addon
-  served: another `three/addons/` import (`RoundedBoxGeometry`, loaders, text)
-  fails and the scene never draws.
+  camera at the subject and frame it fully on first render.
+- Served besides it: `loaders/GLTFLoader.js`, `environments/RoomEnvironment.js`,
+  `geometries/RoundedBoxGeometry.js`, `utils/BufferGeometryUtils.js`,
+  `utils/SkeletonUtils.js`, and `postprocessing/` with `EffectComposer.js`,
+  `RenderPass.js`, `ShaderPass.js`, `UnrealBloomPass.js`, `SMAAPass.js` and
+  `OutputPass.js`. Another `three/addons/` import (text, other loaders) fails and
+  the scene never draws.
 - Light it like a set: a hemisphere fill and a directional key to start, then
   what the subject needs - a warm rim, a coloured bounce, fog for distance,
   shadows that ground it, an environment from `PMREMGenerator` and
-  `RoomEnvironment`-style geometry you build yourself. `MeshStandardMaterial` or
+  `RoomEnvironment`. `MeshStandardMaterial` or
   `MeshPhysicalMaterial` (clearcoat, transmission, sheen) with colours chosen for
   the subject. No textures from the network - build materials, canvas textures
   and shapes in code (`CapsuleGeometry`, `LatheGeometry`, `ExtrudeGeometry`,

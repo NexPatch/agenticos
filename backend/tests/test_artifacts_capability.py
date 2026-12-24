@@ -1219,6 +1219,14 @@ class TestPreviewing:
         assert "never asked" not in result
         assert "No problems in the markup." in result
 
+    async def test_a_scene_out_of_time_is_told_what_makes_it_lighter(self) -> None:
+        result, _, _ = await _previewed(
+            _preview(), _drawn(image=None, timed_out=True, scene=True, deadline=45.0)
+        )
+        assert isinstance(result, str)
+        assert "still running after 45 seconds" in result
+        assert "without a graphics card" in result
+
     async def test_a_model_without_images_gets_the_report_alone(self) -> None:
         result, _, _ = await _previewed(_preview(), _drawn(), screenshot=False)
         assert isinstance(result, str)

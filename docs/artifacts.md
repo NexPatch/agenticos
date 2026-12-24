@@ -965,7 +965,7 @@ keeps working if the deployment later moves its content to another origin:
 | `lib/agenticos-3.js` | `window.AO`: Chart.js in the console's style, number formatting in the page's language, icons, tabs, `AO.onData`, `AO.records`, `AO.run` and `AO.onRun` for [actions](#actions), and `AO.onTask`, `AO.saveTask`, `AO.chooseFiles`, `AO.removeFile` and `AO.openFile` for [tasks](#app-tasks) |
 | `lib/agenticos-2.css`, `lib/agenticos-2.js` | The previous version of the kit, kept for the pages published against it |
 | `lib/agenticos-1.css` | The first version of the look, kept for the pages published against it |
-| `lib/three-0.186.0/three.module.js` | three.js 0.186.0 as an ES module, with `addons/controls/OrbitControls.js` beside it - map `three` and `three/addons/` to them with an import map |
+| `lib/three-0.186.0/three.module.js` | three.js 0.186.0 as an ES module, with the addons listed in `backend/app/core/catalog/artifact_lib/README.md` beside it (orbit controls, the glTF loader, bloom and output passes, room environment, rounded boxes) - map `three` and `three/addons/` to them with an import map |
 | `lib/mermaid-12.1.0.min.js` | Mermaid 12.1.0, as `window.mermaid` |
 | `lib/leaflet-1.9.4/leaflet.js`, `leaflet.css` | Leaflet 1.9.4, as `window.L` - draws on the deployment's [map tiles](#visuals), when it has any |
 | `lib/agenticos-map-2.js` | `window.AOMap.itinerary`: numbered pins shown in order and dropped one by one on request, a map 16:9 of the page's width, a line joining them, and cards for the stops - on map tiles, or as an outline of the stops without them. `lib/agenticos-map-1.js`, which drops the pins on load at one height, stays served for the pages that name it |
@@ -1032,8 +1032,11 @@ report. The report gives each binding's data (records, cut, or unavailable and
 why), whether the page asked for its data, uncaught errors with their line,
 console errors and warnings, what the page's security policy refused, requests
 refused, dialogs, and the publish warnings above. The picture is at most 2400
-pixels tall; a longer page says how tall it is. A page still running after 15
-seconds is reported as such, without a picture.
+pixels tall; a longer page says how tall it is.
+
+A page still running after 15
+seconds - 45 for a page that loads three.js, which is drawn without a graphics
+card - is reported as such, without a picture.
 
 Each render admits at most 2,048 browser events, with at most 256 waiting to be
 processed, including requests and console messages. Each event's ASCII-encoded
